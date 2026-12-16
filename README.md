@@ -1,5 +1,7 @@
 # AyMONmini
 
+![AyMONmini on an ESP32-S3 kit: script with no compiler; GPIO, I2C, SPI, PWM, ADC, UART and an RGB LED from script; sensor drivers written in script; Wi-Fi or W5500 Ethernet; Modbus TCP, MQTT, Home Assistant and AyMON; installed and used from the browser](media/aymonmini.svg)
+
 **AyMON on a microcontroller.** AyMONmini is the runtime and the script engine
 of [AyMON](https://github.com/akya-dev/AyMON) built for an ESP32-S2 or
 ESP32-S3. A project is the same kind of XML document and the same script as on

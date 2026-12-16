@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="1200" height="740" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">AyMONmini: what it adds to an ESP32 kit</title>
+<desc id="d">An ESP32-S3 kit in the middle. Around it: script with no compiler; pins and buses (GPIO, I2C, SPI, PWM, ADC, UART, WS2812); sensor drivers written in script; Wi-Fi or W5500 Ethernet; Modbus TCP slave, MQTT, Home Assistant and AyMON fleet RTU; install, Wi-Fi, files and console in the browser. Above the kit, the project files; below it, the console.</desc>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Senol Ercetin -->
+<!-- The banner of README.md. Every claim in it is in docs/: keep them in step. -->
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1120"/><stop offset="1" stop-color="#11243d"/></linearGradient>
+<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#94a3b8" fill-opacity="0.13"/></pattern>
+<radialGradient id="halo"><stop offset="0" stop-color="#38bdf8" stop-opacity="0.22"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+<linearGradient id="pcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2533"/><stop offset="1" stop-color="#0d131d"/></linearGradient>
+<linearGradient id="can" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.55" stop-color="#b6c0cd"/><stop offset="1" stop-color="#8794a6"/></linearGradient>
+<linearGradient id="usb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5e7eb"/><stop offset="1" stop-color="#9ca3af"/></linearGradient>
+<radialGradient id="led"><stop offset="0" stop-color="#bfdbfe" stop-opacity="1"/><stop offset="0.25" stop-color="#3b82f6" stop-opacity="0.85"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>
+<g id="pin"><rect x="-3.5" y="-3.5" width="7" height="7" rx="1" fill="#caa24a"/><circle r="1.7" fill="#3a2f17"/></g>
+<filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity="0.45"/></filter>
+</defs>
+<rect width="1200" height="740" rx="20" fill="url(#bg)"/>
+<rect width="1200" height="740" rx="20" fill="url(#dots)"/>
+<text x="40" y="80" font-size="48" font-weight="800" fill="#f8fafc" letter-spacing="-0.5">AyMON<tspan fill="#38bdf8">mini</tspan></text>
+<text x="42" y="118" font-size="20" fill="#cbd5e1">Your ESP32-S3 or ESP32-S2 kit, programmed in script: no compiler, no toolchain.</text>
+<rect x="981" y="34" width="179" height="30" rx="15" fill="#38bdf8" fill-opacity="0.12" stroke="#38bdf8" stroke-opacity="0.6"/>
+<text x="1070.5" y="54" font-size="14" fill="#e2e8f0" font-weight="600" text-anchor="middle">ESP32-S3 · ESP32-S2</text>
+<rect x="840" y="74" width="320" height="30" rx="15" fill="#34d399" fill-opacity="0.12" stroke="#34d399" stroke-opacity="0.6"/>
+<text x="1000.0" y="94" font-size="14" fill="#e2e8f0" font-weight="600" text-anchor="middle">Free images · commercial use included</text>
+<ellipse cx="600.0" cy="366.0" rx="300" ry="170" fill="url(#halo)"/>
+<path d="M358 248.0 C394.0 248.0 394.0 312 430 312" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.75" stroke-dasharray="1 0"/>
+<circle cx="358" cy="248.0" r="4.5" fill="#38bdf8"/><circle cx="430" cy="312" r="4.5" fill="#38bdf8"/>
+<g filter="url(#sh)"><rect x="28" y="170" width="330" height="156" rx="14" fill="#0e1a2c" fill-opacity="0.92" stroke="#38bdf8" stroke-opacity="0.45"/></g>
+<rect x="28" y="188" width="4" height="120" rx="2" fill="#38bdf8"/>
+<circle cx="68" cy="206" r="20" fill="#38bdf8" fill-opacity="0.14"/>
+<g transform="translate(68 206)"><text x="0" y="6" font-size="17" font-weight="700" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">&lt;/&gt;</text></g>
+<text x="100" y="214" font-size="21" fill="#f8fafc" font-weight="700">Script, no compiler</text>
+<text x="52" y="252" font-size="16" fill="#cbd5e1">A JavaScript-like language.</text>
+<text x="52" y="275" font-size="16" fill="#cbd5e1">Edit a file, type <tspan font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace" fill="#7dd3fc">start</tspan>: it runs.</text>
+<text x="52" y="298" font-size="16" fill="#cbd5e1">No toolchain, no reflashing.</text>
+<path d="M358 425.0 C394.0 425.0 394.0 356 430 356" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.75" stroke-dasharray="1 0"/>
+<circle cx="358" cy="425.0" r="4.5" fill="#34d399"/><circle cx="430" cy="356" r="4.5" fill="#34d399"/>
+<g filter="url(#sh)"><rect x="28" y="347" width="330" height="156" rx="14" fill="#0e1a2c" fill-opacity="0.92" stroke="#34d399" stroke-opacity="0.45"/></g>
+<rect x="28" y="365" width="4" height="120" rx="2" fill="#34d399"/>
+<circle cx="68" cy="383" r="20" fill="#34d399" fill-opacity="0.14"/>
+<g transform="translate(68 383)"><g stroke="#34d399" stroke-width="2" fill="none" stroke-linecap="round"><rect x="-8" y="-8" width="16" height="16" rx="2"/><path d="M-4 -8v-4M0 -8v-4M4 -8v-4M-4 8v4M0 8v4M4 8v4M-8 -4h-4M-8 0h-4M-8 4h-4M8 -4h4M8 0h4M8 4h4"/></g></g>
+<text x="100" y="391" font-size="21" fill="#f8fafc" font-weight="700">Pins and buses</text>
+<text x="52" y="429" font-size="16" fill="#cbd5e1">By number, or by name in board.xml.</text>
+<rect x="52" y="438" width="50" height="24" rx="6" fill="#34d399" fill-opacity="0.13" stroke="#34d399" stroke-opacity="0.55"/>
+<text x="77.0" y="454.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">GPIO</text>
+<rect x="109" y="438" width="42" height="24" rx="6" fill="#34d399" fill-opacity="0.13" stroke="#34d399" stroke-opacity="0.55"/>
+<text x="130.0" y="454.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">I2C</text>
+<rect x="158" y="438" width="42" height="24" rx="6" fill="#34d399" fill-opacity="0.13" stroke="#34d399" stroke-opacity="0.55"/>
+<text x="179.0" y="454.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">SPI</text>
+<rect x="207" y="438" width="42" height="24" rx="6" fill="#34d399" fill-opacity="0.13" stroke="#34d399" stroke-opacity="0.55"/>
+<text x="228.0" y="454.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">PWM</text>
+<rect x="256" y="438" width="42" height="24" rx="6" fill="#34d399" fill-opacity="0.13" stroke="#34d399" stroke-opacity="0.55"/>
+<text x="277.0" y="454.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">ADC</text>
+<rect x="52" y="468" width="50" height="24" rx="6" fill="#34d399" fill-opacity="0.13" stroke="#34d399" stroke-opacity="0.55"/>
+<text x="77.0" y="484.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">UART</text>
+<rect x="109" y="468" width="131" height="24" rx="6" fill="#34d399" fill-opacity="0.13" stroke="#34d399" stroke-opacity="0.55"/>
+<text x="174.5" y="484.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">WS2812 RGB LED</text>
+<path d="M358 602.0 C394.0 602.0 394.0 400 430 400" fill="none" stroke="#fbbf24" stroke-width="2" stroke-opacity="0.75" stroke-dasharray="1 0"/>
+<circle cx="358" cy="602.0" r="4.5" fill="#fbbf24"/><circle cx="430" cy="400" r="4.5" fill="#fbbf24"/>
+<g filter="url(#sh)"><rect x="28" y="524" width="330" height="156" rx="14" fill="#0e1a2c" fill-opacity="0.92" stroke="#fbbf24" stroke-opacity="0.45"/></g>
+<rect x="28" y="542" width="4" height="120" rx="2" fill="#fbbf24"/>
+<circle cx="68" cy="560" r="20" fill="#fbbf24" fill-opacity="0.14"/>
+<g transform="translate(68 560)"><g stroke="#fbbf24" stroke-width="2" fill="none" stroke-linecap="round"><path d="M-3 4V-9a3 3 0 0 1 6 0V4"/><circle cx="0" cy="8" r="5"/><path d="M7 -8h4M7 -3h4M7 2h3"/></g><circle cx="0" cy="8" r="2.5" fill="#fbbf24"/></g>
+<text x="100" y="568" font-size="21" fill="#f8fafc" font-weight="700">Drivers in script</text>
+<text x="52" y="606" font-size="16" fill="#cbd5e1">A new sensor is a new .js file.</text>
+<rect x="52" y="615" width="58" height="24" rx="6" fill="#fbbf24" fill-opacity="0.13" stroke="#fbbf24" stroke-opacity="0.55"/>
+<text x="81.0" y="631.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">AHT20</text>
+<rect x="117" y="615" width="66" height="24" rx="6" fill="#fbbf24" fill-opacity="0.13" stroke="#fbbf24" stroke-opacity="0.55"/>
+<text x="150.0" y="631.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">BME280</text>
+<rect x="190" y="615" width="58" height="24" rx="6" fill="#fbbf24" fill-opacity="0.13" stroke="#fbbf24" stroke-opacity="0.55"/>
+<text x="219.0" y="631.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">SHT3x</text>
+<rect x="52" y="645" width="66" height="24" rx="6" fill="#fbbf24" fill-opacity="0.13" stroke="#fbbf24" stroke-opacity="0.55"/>
+<text x="85.0" y="661.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">BH1750</text>
+<rect x="125" y="645" width="115" height="24" rx="6" fill="#fbbf24" fill-opacity="0.13" stroke="#fbbf24" stroke-opacity="0.55"/>
+<text x="182.5" y="661.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">SSD1306 OLED</text>
+<path d="M842 248.0 C806.0 248.0 806.0 312 770 312" fill="none" stroke="#a78bfa" stroke-width="2" stroke-opacity="0.75" stroke-dasharray="1 0"/>
+<circle cx="842" cy="248.0" r="4.5" fill="#a78bfa"/><circle cx="770" cy="312" r="4.5" fill="#a78bfa"/>
+<g filter="url(#sh)"><rect x="842" y="170" width="330" height="156" rx="14" fill="#0e1a2c" fill-opacity="0.92" stroke="#a78bfa" stroke-opacity="0.45"/></g>
+<rect x="842" y="188" width="4" height="120" rx="2" fill="#a78bfa"/>
+<circle cx="882" cy="206" r="20" fill="#a78bfa" fill-opacity="0.14"/>
+<g transform="translate(882 206)"><g stroke="#a78bfa" stroke-width="2.2" fill="none" stroke-linecap="round"><path d="M-12 -3a17 17 0 0 1 24 0M-8 1.5a11 11 0 0 1 16 0M-4 6a5 5 0 0 1 8 0"/></g><circle cx="0" cy="10" r="2.2" fill="#a78bfa"/></g>
+<text x="914" y="214" font-size="21" fill="#f8fafc" font-weight="700">Wi-Fi or Ethernet</text>
+<text x="866" y="252" font-size="16" fill="#cbd5e1">Wi-Fi with DHCP, DNS and NTP;</text>
+<text x="866" y="275" font-size="16" fill="#cbd5e1">the password stays on the board.</text>
+<text x="866" y="298" font-size="16" fill="#cbd5e1">Or a W5500 module on any 4 pins.</text>
+<path d="M842 425.0 C806.0 425.0 806.0 356 770 356" fill="none" stroke="#f472b6" stroke-width="2" stroke-opacity="0.75" stroke-dasharray="1 0"/>
+<circle cx="842" cy="425.0" r="4.5" fill="#f472b6"/><circle cx="770" cy="356" r="4.5" fill="#f472b6"/>
+<g filter="url(#sh)"><rect x="842" y="347" width="330" height="156" rx="14" fill="#0e1a2c" fill-opacity="0.92" stroke="#f472b6" stroke-opacity="0.45"/></g>
+<rect x="842" y="365" width="4" height="120" rx="2" fill="#f472b6"/>
+<circle cx="882" cy="383" r="20" fill="#f472b6" fill-opacity="0.14"/>
+<g transform="translate(882 383)"><g stroke="#f472b6" stroke-width="2" fill="none"><path d="M-7 -6L6 0M-7 7L6 0"/><circle cx="-9" cy="-7" r="4"/><circle cx="-9" cy="8" r="4"/><circle cx="8" cy="0" r="4.5"/></g></g>
+<text x="914" y="391" font-size="21" fill="#f8fafc" font-weight="700">Speaks your network</text>
+<rect x="866" y="403" width="147" height="24" rx="6" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-opacity="0.55"/>
+<text x="939.5" y="419.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">Modbus TCP slave</text>
+<rect x="1020" y="403" width="50" height="24" rx="6" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-opacity="0.55"/>
+<text x="1045.0" y="419.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">MQTT</text>
+<rect x="866" y="433" width="131" height="24" rx="6" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-opacity="0.55"/>
+<text x="931.5" y="449.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">Home Assistant</text>
+<rect x="1004" y="433" width="139" height="24" rx="6" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-opacity="0.55"/>
+<text x="1073.5" y="449.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">AyMON fleet RTU</text>
+<text x="866" y="485" font-size="16" fill="#cbd5e1">Home Assistant finds it by itself.</text>
+<path d="M842 602.0 C806.0 602.0 806.0 400 770 400" fill="none" stroke="#fb923c" stroke-width="2" stroke-opacity="0.75" stroke-dasharray="1 0"/>
+<circle cx="842" cy="602.0" r="4.5" fill="#fb923c"/><circle cx="770" cy="400" r="4.5" fill="#fb923c"/>
+<g filter="url(#sh)"><rect x="842" y="524" width="330" height="156" rx="14" fill="#0e1a2c" fill-opacity="0.92" stroke="#fb923c" stroke-opacity="0.45"/></g>
+<rect x="842" y="542" width="4" height="120" rx="2" fill="#fb923c"/>
+<circle cx="882" cy="560" r="20" fill="#fb923c" fill-opacity="0.14"/>
+<g transform="translate(882 560)"><g stroke="#fb923c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="-12" y="-10" width="24" height="20" rx="3"/><path d="M-12 -4h24"/><path d="M0 -1v8M-3.5 3.5L0 7l3.5-3.5"/></g></g>
+<text x="914" y="568" font-size="21" fill="#f8fafc" font-weight="700">All in the browser</text>
+<text x="866" y="606" font-size="16" fill="#cbd5e1">Install, set Wi-Fi, edit files and</text>
+<text x="866" y="629" font-size="16" fill="#cbd5e1">use the console from Chrome or</text>
+<text x="866" y="652" font-size="16" fill="#cbd5e1">Edge. Nothing to install.</text>
+<text x="600.0" y="168" font-size="15" fill="#94a3b8" text-anchor="middle">A project is a few files on the board</text>
+<path d="M430.0 184 h90 l14 14 v38 h-104 z" fill="#0e1a2c" stroke="#34d399" stroke-opacity="0.8" stroke-width="1.5"/>
+<path d="M520.0 184 v14 h14" fill="none" stroke="#34d399" stroke-opacity="0.8" stroke-width="1.5"/>
+<text x="478.0" y="204" font-size="14" fill="#f1f5f9" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">main.xml</text>
+<text x="482.0" y="228" font-size="12" fill="#94a3b8" text-anchor="middle">timers, alarms</text>
+<path d="M548.0 184 h90 l14 14 v38 h-104 z" fill="#0e1a2c" stroke="#fbbf24" stroke-opacity="0.8" stroke-width="1.5"/>
+<path d="M638.0 184 v14 h14" fill="none" stroke="#fbbf24" stroke-opacity="0.8" stroke-width="1.5"/>
+<text x="596.0" y="204" font-size="14" fill="#f1f5f9" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">main.js</text>
+<text x="600.0" y="228" font-size="12" fill="#94a3b8" text-anchor="middle">your script</text>
+<path d="M666.0 184 h90 l14 14 v38 h-104 z" fill="#0e1a2c" stroke="#38bdf8" stroke-opacity="0.8" stroke-width="1.5"/>
+<path d="M756.0 184 v14 h14" fill="none" stroke="#38bdf8" stroke-opacity="0.8" stroke-width="1.5"/>
+<text x="714.0" y="204" font-size="14" fill="#f1f5f9" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">board.xml</text>
+<text x="718.0" y="228" font-size="12" fill="#94a3b8" text-anchor="middle">the kit's pins</text>
+<path d="M600.0 244 V280" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/>
+<path d="M594.0 274 L600.0 282 L606.0 274" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#sh)"><rect x="430" y="286" width="340" height="140" rx="9" fill="url(#pcb)" stroke="#46566c" stroke-width="1.5"/></g>
+<g stroke="#2a3a52" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M562 326 H630 L644 312 H730"/><path d="M562 344 H666 L682 360 H692"/><path d="M562 376 H610 L624 390 H666"/><path d="M716 366 H752"/></g>
+<use href="#pin" x="478" y="295"/><use href="#pin" x="478" y="417"/>
+<use href="#pin" x="492" y="295"/><use href="#pin" x="492" y="417"/>
+<use href="#pin" x="506" y="295"/><use href="#pin" x="506" y="417"/>
+<use href="#pin" x="520" y="295"/><use href="#pin" x="520" y="417"/>
+<use href="#pin" x="534" y="295"/><use href="#pin" x="534" y="417"/>
+<use href="#pin" x="548" y="295"/><use href="#pin" x="548" y="417"/>
+<use href="#pin" x="562" y="295"/><use href="#pin" x="562" y="417"/>
+<use href="#pin" x="576" y="295"/><use href="#pin" x="576" y="417"/>
+<use href="#pin" x="590" y="295"/><use href="#pin" x="590" y="417"/>
+<use href="#pin" x="604" y="295"/><use href="#pin" x="604" y="417"/>
+<use href="#pin" x="618" y="295"/><use href="#pin" x="618" y="417"/>
+<use href="#pin" x="632" y="295"/><use href="#pin" x="632" y="417"/>
+<use href="#pin" x="646" y="295"/><use href="#pin" x="646" y="417"/>
+<use href="#pin" x="660" y="295"/><use href="#pin" x="660" y="417"/>
+<use href="#pin" x="674" y="295"/><use href="#pin" x="674" y="417"/>
+<use href="#pin" x="688" y="295"/><use href="#pin" x="688" y="417"/>
+<use href="#pin" x="702" y="295"/><use href="#pin" x="702" y="417"/>
+<use href="#pin" x="716" y="295"/><use href="#pin" x="716" y="417"/>
+<use href="#pin" x="730" y="295"/><use href="#pin" x="730" y="417"/>
+<use href="#pin" x="744" y="295"/><use href="#pin" x="744" y="417"/>
+<use href="#pin" x="758" y="295"/><use href="#pin" x="758" y="417"/>
+<rect x="438" y="306" width="122" height="100" rx="3" fill="#13314f" stroke="#2c4a6e"/>
+<path d="M445 316 h12 v10 h-12 v10 h12 v10 h-12 v10 h12 v10 h-12 v10 h12 v10 h-12 v10" fill="none" stroke="#caa24a" stroke-width="2"/>
+<rect x="466" y="310" width="90" height="92" rx="3" fill="url(#can)" stroke="#748296"/>
+<text x="511" y="348" font-size="15" fill="#1e293b" font-weight="800" text-anchor="middle">ESP32-S3</text>
+<rect x="475" y="364" width="72" height="22" rx="5" fill="#0a1120"/>
+<text x="511" y="379" font-size="11.5" fill="#f8fafc" font-weight="800" text-anchor="middle">AyMON<tspan fill="#38bdf8">mini</tspan></text>
+<circle cx="652" cy="328" r="30" fill="url(#led)"/>
+<rect x="647" y="323" width="10" height="10" rx="1.5" fill="#dbeafe" stroke="#93c5fd"/>
+<text x="652" y="354" font-size="10" fill="#93c5fd" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">GPIO48</text>
+<text x="610" y="385" font-size="9" fill="#94a3b8" font-weight="600" text-anchor="middle">BOOT</text>
+<rect x="603" y="390" width="14" height="14" rx="2" fill="#1f2937" stroke="#4b5563"/><circle cx="610" cy="397" r="4" fill="#9ca3af"/>
+<text x="644" y="385" font-size="9" fill="#94a3b8" font-weight="600" text-anchor="middle">RST</text>
+<rect x="637" y="390" width="14" height="14" rx="2" fill="#1f2937" stroke="#4b5563"/><circle cx="644" cy="397" r="4" fill="#9ca3af"/>
+<rect x="692" y="348" width="24" height="24" rx="2" fill="#0a0e15" stroke="#3f4b5c"/>
+<rect x="570" y="382" width="16" height="10" rx="1.5" fill="#0a0e15" stroke="#3f4b5c"/>
+<rect x="580" y="356" width="7" height="3.5" rx="0.8" fill="#8a6a3c"/>
+<rect x="590" y="356" width="7" height="3.5" rx="0.8" fill="#8a6a3c"/>
+<rect x="675" y="390" width="7" height="3.5" rx="0.8" fill="#8a6a3c"/>
+<rect x="730" y="390" width="7" height="3.5" rx="0.8" fill="#8a6a3c"/>
+<rect x="735" y="338" width="7" height="3.5" rx="0.8" fill="#8a6a3c"/>
+<text x="758" y="334" font-size="9.5" fill="#94a3b8" font-weight="600" text-anchor="end">UART</text>
+<rect x="764" y="320" width="30" height="20" rx="7" fill="url(#usb)" stroke="#6b7280"/><rect x="773" y="326" width="15" height="8" rx="4" fill="#111827"/>
+<text x="758" y="392" font-size="9.5" fill="#94a3b8" font-weight="600" text-anchor="end">USB</text>
+<rect x="764" y="378" width="30" height="20" rx="7" fill="url(#usb)" stroke="#6b7280"/><rect x="773" y="384" width="15" height="8" rx="4" fill="#111827"/>
+<g filter="url(#sh)"><rect x="440" y="462" width="320" height="218" rx="10" fill="#050a14" stroke="#334155"/></g>
+<path d="M440 490 h320" stroke="#1e293b"/>
+<circle cx="456" cy="476" r="4.5" fill="#f87171"/>
+<circle cx="471" cy="476" r="4.5" fill="#fbbf24"/>
+<circle cx="486" cy="476" r="4.5" fill="#34d399"/>
+<text x="620.0" y="481" font-size="12" fill="#64748b" text-anchor="middle">the board's console, on its USB cable</text>
+<text x="456" y="518" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace"><tspan fill="#38bdf8">MAIN&gt; </tspan><tspan fill="#f1f5f9">ver</tspan></text>
+<text x="456" y="545" font-size="15" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">AyMONmini 4.4.6.911 esp32s3-8mb</text>
+<text x="456" y="572" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace"><tspan fill="#38bdf8">MAIN&gt; </tspan><tspan fill="#f1f5f9">CHIP.temp()</tspan></text>
+<text x="456" y="599" font-size="15" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">31.5</text>
+<text x="456" y="626" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace"><tspan fill="#38bdf8">MAIN&gt; </tspan><tspan fill="#f1f5f9">LED.rgb(48, 0, 0, 40)</tspan></text>
+<text x="456" y="653" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace"><tspan fill="#38bdf8">MAIN&gt; </tspan><tspan fill="#38bdf8">█</tspan></text>
+<text x="744" y="653" font-size="12.5" fill="#93c5fd" text-anchor="end">↑ the kit's LED turns blue</text>
+<text x="600.0" y="714" font-size="14" fill="#64748b" text-anchor="middle">docs.aymon.ca/mini  ·  install from the browser, examples, drivers</text>
+</svg>
