@@ -36,24 +36,32 @@ error, never a wrong result.
 Repeating something is a **timer** in `main.xml`, not a loop that waits
 ([A project](05_project.md#timers)).
 
-## 1. Arithmetic is typed, and the left operand decides
+## 1. Numbers are 64-bit integers or doubles
+
+From the engine sources 4.4.6.912 on, both operands are widened before an
+operation, so the order and the type of a value no longer cut the answer:
 
 ```js
 var c = 1234;        // an integer
-c / 12               // 102
-c / 12.0             // 102 as well: the left operand is still an integer
-(0.0 + c) / 12       // 102.833333333333
-c.toFLT() / 12       // the same
+c / 12               // 102.83333333333333: integers stay an integer only when they divide exactly
+c / 2                // 617
+20 + 0.22            // 20.22
+Math.floor(c / 12)   // 102: write this when you mean to cut
+5 / 0                // 0, not Infinity
 ```
 
-No error, no log line: only a value that is wrong. Make the **left** operand a
-float with `0.0 + c` or `c.toFLT()`. A value read from an attribute whose type
-is a float (`val_typ="0x0308"`) is a float already; one read from an integer
-attribute is an integer. A text on the left of `-`, `*`, `/` or `%` is read as a
-number (`"5" * 2` is 10); `+` with a text joins texts.
+A value read from an integer attribute is an integer and computes as one up to
+64 bits; a value **written** into an attribute is converted to the attribute's
+type (rounded half away from zero, then cut to its width: `7 / 2` into a 16-bit
+attribute stores 4). A text on either side of `-`, `*`, `/` or `%` is read as a
+number as JavaScript reads it (`"5" * 2` and `2 * "5"` are 10, `7 * "1x"` is
+NaN); `+` with a text joins texts.
 
-The same rule bites a time difference: `(t1 - t0) / 1000.0` stays an integer.
-Write `0.001 * (t1 - t0)`.
+**An image built from older sources follows the old rule: the LEFT operand's
+type decides** (`c / 12` was 102, `20 + 0.22` was 20, `(t1 - t0) / 1000.0`
+stayed an integer), with no error and no log line. The 912 sources compute the
+old answer as well and write one WARN line per place where it differs
+(`'/': gives 102.83333333333333 -- before 4.4.6.912 it gave 102 (doc/88)`).
 
 ## 2. A missing value is `undefined`; test it with `!x`
 
@@ -65,24 +73,30 @@ all of them — use it for "missing or empty".
 
 `undefined < 1` is true. Test for the missing value before you compare.
 
-## 3. Hex values stay hex
+## 3. Hex values stay hex in bit operations
 
-A value of a hex type (`evt.stan`, a `sta` attribute) keeps being hex after
-arithmetic: `h + 1` prints as `0x0304`, not `772`. Comparisons work by number,
-so `(h & 3) == 3` and `h == "0x0303"` both work; only printing shows the
-difference.
+A bit operation with a value of a hex type (`evt.stan`, a `sta` attribute) on
+the left gives a hex result: `h | 0x10` prints as `0x0313`. Arithmetic gives a
+plain number (`h + 1` is `772`; before 912 it printed `0x0304`). Comparisons
+work by value, so `(h & 3) == 3` and `h == "0x0303"` both work. Bit operations
+are 64 bits wide: `~h` has 48 more bits set than the 16-bit `sta`; write
+`0xFFFF ^ m` for a 16-bit mask.
 
-## 4. Unsigned integers wrap
+## 4. An attribute keeps its own type
 
 In an attribute's type, `0x01..` is unsigned and `0x02..` signed:
 `val_typ="0x0104"` is an unsigned 32-bit integer. `3 - 5` read from such an
-attribute is `4294967294`, not `-2`. Keep anything you subtract (counters,
-times) in a signed type (`0x0204`, `0x0208`) or a float.
+attribute is `-2` in the script (before 912: `4294967294`), but written back
+into it, it is stored as `4294967294`. Keep anything that can go negative
+(counters, times) in a signed type (`0x0204`, `0x0208`) or a float.
 
 ## 5. Text counts characters, not bytes
 
 `s.length` and every index are in characters; `String.size(s)` is in bytes.
 The difference shows only outside ASCII (`"°C".length` is 2, its size 3).
+`s[i]` is the character at `i` as a one-character text (`"AB"[1]` is `"B"`;
+before 912 it was the byte as a number, 66); use `s.charCodeAt(i)` for a code
+and a `Buffer` for bytes. `s[i] = x` is refused with an error line.
 
 ## 6. A few library functions answer differently
 
@@ -93,8 +107,8 @@ The difference shows only outside ASCII (`"°C".length` is 2, its size 3).
 "a-b-c".replaceAll("-", "+")   // "a+b+c"
 ```
 
-There is no `map`, `filter` or `forEach` with a function argument: write the
-loop. `"" + undefined` is `""`, not `"undefined"`. `x / 0` is `0`.
+There is no `map`, `filter` or `forEach` with a function argument, and
+`sort` with a comparator is refused with an error line: write the loop. `"" + undefined` is `""`, not `"undefined"`. `x / 0` is `0`.
 `JSON.parse` of a text that is not JSON writes a log line and answers an empty
 value; it does not throw.
 

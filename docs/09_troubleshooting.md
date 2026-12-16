@@ -27,7 +27,8 @@ hundred records, `log on 6` prints new ones as they come. The start lines
 | `.. refused -- xdb_acl is not in AyMONmini's contract` (or `xdb_wri`, `xdb_dur`, `alm_adr`, `evt_thr`) | a field of the full engine | take the field out |
 | `Syntax error` with a line, a column and a piece of the code | the script does not compile: a missing `;`, a JavaScript form the language does not have ([The language](07_language.md)) | fix that line. At the top of a module the whole module is lost: every call into it answers `object.function not found` |
 | `Code error` with a line | an error while running, outside a `try` | the line says what; the script went on after it |
-| A value is always a whole number | the left operand of a division was an integer | `0.0 + c` or `c.toFLT()` on the left ([The language](07_language.md#1-arithmetic-is-typed-and-the-left-operand-decides)) |
+| A value is always a whole number | an image built before 4.4.6.912: the left operand of a division was an integer; or the attribute it is stored in has an integer type | `0.0 + c` on the left for an old image; a `0x0308` attribute for a fraction ([The language](07_language.md#1-numbers-are-64-bit-integers-or-doubles)) |
+| A WARN line ending in `(doc/88)` | a place where the 912 number rule gives another answer than before | check the line; `Math.floor(a / b)` where a whole number was meant ([The language](07_language.md#1-numbers-are-64-bit-integers-or-doubles)) |
 | A `val_fnc` chain never runs | the type has no `0x1000` | `val_typ="0x1308"`, not `0x0308` |
 | A timer never fires | `evt_cfg` missing, or the element is not below `<data>`, or its `sta` is not `0x0303` | copy the timer from [A project](05_project.md#timers) |
 | The project starts, but `init` hangs everything | `init` waits for something | `init` only sets things up; waiting work goes into a timer's function |
