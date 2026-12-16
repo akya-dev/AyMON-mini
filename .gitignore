@@ -1,0 +1,4 @@
+# The installer's images and manifests come from a release (installer/README.md); never committed.
+installer/firmware/
+installer/manifests/
+__pycache__/

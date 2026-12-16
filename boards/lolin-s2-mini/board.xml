@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AyMONmini board map: LOLIN (Wemos) S2 Mini (image esp32s2-4mb)
+     SPDX-License-Identifier: MIT
+     Copyright (c) 2026 Senol Ercetin
+
+     Sources:
+       [WEM]  LOLIN S2 Mini page (Wemos): ESP32-S2FH4, 4 MB flash, Type-C USB (USB OTG), 27 IO:
+              https://www.wemos.cc/en/latest/s2/s2_mini.html
+       [ARD]  Arduino-ESP32, variants/lolin_s2_mini/pins_arduino.h: LED_BUILTIN 15, SDA 33, SCL 35,
+              SS 12, MOSI 11, MISO 9, SCK 7
+       [CPY]  CircuitPython, ports/espressif/boards/lolin_s2_mini/pins.c: BUTTON = GPIO0, LED = GPIO15
+       [DS]   ESP32-S2 Series Datasheet (Espressif): strapping pins, the SPI flash pins, USB D- / D+
+
+     Pins this map leaves out on purpose:
+       GPIO19, GPIO20    the chip's own USB (D-, D+), the kit's only USB port [DS]. A release image runs its console
+                         there and holds them: GPIO.open and LED.rgb refuse them.
+       GPIO0, 45, 46     strapping pins: read once while the chip starts [DS]. GPIO0 is the button marked 0 (below).
+       GPIO26 .. 32      the SPI flash (and PSRAM, on chips that have it) [DS].
+       GPIO22 .. 25      do not exist on the ESP32-S2 [DS].
+-->
+<board id="LOLIN_S2_MINI">
+	<!-- The LED: a plain LED on GPIO15, lit when the pin is high [ARD LED_BUILTIN; CPY LED].
+	     init is its off level; the examples drive the other level for "on". -->
+	<gpio id="LED" pin="15" dir="out" init="0"/>
+
+	<!-- The button marked 0: GPIO0, low while pressed [CPY BUTTON; DS]. The other button is RESET. -->
+	<gpio id="KEY" pin="0" dir="in" pull="up"/>
+
+	<!-- An I2C bus for a sensor: SDA on GPIO33, SCL on GPIO35, where the kit's Arduino support puts them [ARD]
+	     (the I2C pins of a LOLIN D1 mini shield). Any two free pins work. -->
+	<i2c id="BUS0" sda="33" scl="35" hz="100000"/>
+
+	<!-- A W5500 module (boards/w5500-module): wire it to GPIO7 SCLK, GPIO11 MOSI, GPIO9 MISO, GPIO12 CS
+	     (the SPI pins of [ARD]), take the comment marks away and give it its address.
+	<eth id="ETH" sclk="7" mosi="11" miso="9" cs="12" ip="192.168.1.50" mask="255.255.255.0" gw="192.168.1.1"/>
+	-->
+</board>

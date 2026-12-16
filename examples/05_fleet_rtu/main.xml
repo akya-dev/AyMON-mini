@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 05_fleet_rtu: the board as an RTU of an AyMON centre (the centre: AyMON's example PRJEDU_rtus).
+     SPDX-License-Identifier: MIT
+     Copyright (c) 2026 Senol Ercetin
+
+     The board dials the centre's MQTT broker, says who it is and describes its points when the centre asks.
+     An engineer adopts it there (fleet adopt CN_MQ ST1/$R04); its values then land on the centre's points and
+     the centre's writes to DO0 switch the kit's LED.
+       AI1   the chip's temperature, degrees C        published every 2 s
+       DI0   the BOOT button, 1 = pressed             published when it changes
+       DO0   the kit's LED, 1 = lit                   written by the centre -->
+<xdb id="RTU" sta="0x0300" sta_typ="0x142" xdb_init="main.init(evt);">
+	<config>
+		<script id="main" xdb_fnc="[SCR.prs]" src="%DB%/main.js" language="JScript"></script>
+	</config>
+	<data>
+		<!-- every 2 s: main.read(evt). rtu_pub="0": the timer is not one of the RTU's points -->
+		<var id="T_READ" xdb_fnc="[XDB.evt]" sta="0x0303" sta_typ="0x142" sta_fnc="[EVT.sta]"
+		     evt="" evt_typ="0x1201" evt_cfg="0x0002" evt_per="2" evt_dly="0" evt_syn="0"
+		     evt_fnc="[main.read]" rtu_pub="0"/>
+
+		<!-- The centre's broker. CHANGE:
+		       con_host   the centre's address (an address or a host name; PRJEDU_rtus listens on 127.0.0.1:1887 until its
+		                  CN_MQ is opened to the network, see README.md)
+		       pro_pwd    the password the centre's  fleet login CN_MQ ST1/$R04  answered. It is answered once and
+		                  kept nowhere else: put it here on the board, never into a repository.
+		     pro_pfx / pro_mqtt_nid / pro_mqtt_rid: this RTU is R04 of the station document PUMPS/ST1.
+		     rtu_hw: the identity the centre's profile PUMP matches (pump-rtu*). -->
+		<con id="CN_FLEET" xdb_fnc="[CON.tcp,PRO.mqtt]" con_host="192.168.1.10" con_port="1887"
+		     pro_pfx="PUMPS" pro_mqtt_nid="ST1" pro_mqtt_rid="R04" pro_usr="rtu.PUMPS.ST1.R04" pro_pwd=""
+		     rtu_hw="pump-rtu-mini" con_keeptmo="30" sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]"/>
+
+		<!-- The points. rtu_cls names the centre's class for each; val_unit, val_min and val_max go into the
+		     description. An <io>'s value is its pro. -->
+		<bi id="IN" sta="0x0303" sta_typ="0x1142">
+			<io id="AI1" pro="0" rtu_cls="cls_AI" val_unit="C" val_min="0" val_max="100" sta="0x0303" sta_typ="0x1142"/>
+			<io id="DI0" pro="0" rtu_cls="cls_DI" sta="0x0303" sta_typ="0x1142"/>
+		</bi>
+		<!-- rtu_wr="1": the centre may write it; its chain (0x1000 in val_typ) switches the LED -->
+		<var id="DO0" val="0" val_typ="0x1104" rtu_wr="1" rtu_cls="cls_DO" val_fnc="[main.on_do]"/>
+	</data>
+</xdb>

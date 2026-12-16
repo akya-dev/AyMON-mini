@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 01_blink: the kit's LED blinks.
+     SPDX-License-Identifier: MIT
+     Copyright (c) 2026 Senol Ercetin -->
+<xdb id="BLINK" sta="0x0300" sta_typ="0x142" xdb_init="main.init(evt);">
+	<config>
+		<script id="main" xdb_fnc="[SCR.prs]" src="%DB%/main.js" language="JScript"></script>
+	</config>
+	<data>
+		<!-- every 0.5 s: main.blink(evt) -->
+		<var id="T_BLINK" xdb_fnc="[XDB.evt]" sta="0x0303" sta_typ="0x142" sta_fnc="[EVT.sta]"
+		     evt="" evt_typ="0x1201" evt_cfg="0x0002" evt_per="0.5" evt_dly="0" evt_syn="0"
+		     evt_fnc="[main.blink]"/>
+	</data>
+</xdb>

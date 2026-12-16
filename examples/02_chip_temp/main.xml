@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 02_chip_temp: the chip's temperature into the log and to an MQTT broker.
+     SPDX-License-Identifier: MIT
+     Copyright (c) 2026 Senol Ercetin -->
+<xdb id="CHIPTEMP" sta="0x0300" sta_typ="0x142" xdb_start="main.start(evt);">
+	<config>
+		<script id="main" xdb_fnc="[SCR.prs]" src="%DB%/main.js" language="JScript"></script>
+	</config>
+	<data>
+		<!-- every 5 s: main.read(evt) -->
+		<var id="T_READ" xdb_fnc="[XDB.evt]" sta="0x0303" sta_typ="0x142" sta_fnc="[EVT.sta]"
+		     evt="" evt_typ="0x1201" evt_cfg="0x0002" evt_per="5" evt_dly="0" evt_syn="0"
+		     evt_fnc="[main.read]"/>
+		<!-- the last value: anything can read it (evt.GetValue("id('TEMP')/@val") on the console) -->
+		<var id="TEMP" sta="0x0303" sta_typ="0x142" val="0" val_typ="0x0308"/>
+
+		<!-- The MQTT broker. con_host: CHANGE IT to your broker's address (Mosquitto, Home Assistant's, AyMON's).
+		     pro_cid: the board's client id, a name of your own (it is also in the topic). The connection is
+		     MQTT 3.1.1 over plain TCP; it tries again every con_rct seconds while the broker is away. -->
+		<con id="CN_MQ" xdb_fnc="[CON.tcp,PRO.mqtt]" con_host="192.168.1.10" con_port="1883" con_rct="10"
+		     pro_cid="aymonmini-1" con_keeptmo="30" sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]"/>
+	</data>
+</xdb>

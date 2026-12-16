@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AyMONmini board map: any ESP32-S3 kit (image by its flash and PSRAM; with 4 MB of flash: esp32s3-4mb)
+     SPDX-License-Identifier: MIT
+     Copyright (c) 2026 Senol Ercetin
+
+     A starting point for a kit that has no map of its own. Every pin below except GPIO0 is an EXAMPLE: look up
+     your kit's LED, button and free pins in its maker's pinout and change them.
+
+     Sources:
+       [DS]   ESP32-S3 Series Datasheet (Espressif): GPIO0 is a strapping pin that selects the boot mode, the
+              button marked BOOT on most kits; strapping pins 0, 3, 45, 46; SPI flash and PSRAM pins 26 .. 32 (and
+              33 .. 37 with octal flash or PSRAM); USB D- / D+ = GPIO19 / GPIO20; UART0 = GPIO43 / GPIO44
+       [ARD]  Arduino-ESP32, variants/esp32s3/pins_arduino.h: SDA 8, SCL 9, SS 10, MOSI 11, SCK 12, MISO 13
+
+     Pins to keep free: GPIO19 and GPIO20 (the chip's USB: a release image's console holds them, GPIO.open and
+     LED.rgb refuse them), GPIO43 and GPIO44 (UART0, the console on a USB-to-UART port), GPIO26 .. 32, and
+     GPIO35 .. 37 on a kit with octal PSRAM (a module or chip marked R8).
+-->
+<board id="ESP32S3_GENERIC">
+	<!-- The LED. A plain LED: its pin, and init = its off level (0 when the LED is lit by a high pin).
+	     A WS2812 RGB LED instead: replace this line with  <gpio id="RGB" pin="48"/>  (its pin). -->
+	<gpio id="LED" pin="2" dir="out" init="0"/>
+
+	<!-- The BOOT button: GPIO0, low while pressed [DS]. -->
+	<gpio id="KEY" pin="0" dir="in" pull="up"/>
+
+	<!-- An I2C bus for a sensor: Espressif's default pins [ARD]; any two free pins work. -->
+	<i2c id="BUS0" sda="8" scl="9" hz="100000"/>
+
+	<!-- A W5500 module (boards/w5500-module), on Espressif's default SPI pins [ARD]: take the comment marks away
+	     and give it its address.
+	<eth id="ETH" sclk="12" mosi="11" miso="13" cs="10" ip="192.168.1.50" mask="255.255.255.0" gw="192.168.1.1"/>
+	-->
+</board>

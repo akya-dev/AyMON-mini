@@ -1,0 +1,258 @@
+AyMONmini -- third-party notices
+Copyright (c) 2026 Senol Ercetin, exclusively licensed to AKYA Canada Inc.
+
+This file covers the board images published with the releases of this
+repository (aymonmini-<version>-<image>.bin and
+aymonmini-<version>-<image>-app.bin) and the installer page in installer/.
+The terms for the images themselves are in /LICENSE, Part A; the rest of
+this repository is under the MIT licence of /LICENSE, Part B.
+
+Each section below is one component or one group of them. The id in
+brackets names the section; the release check maps every library archive an
+image links to one id, so nothing reaches an image without a section here.
+Which sections apply depends on the chip and the image: the SPDX file
+published beside each image (<image>.spdx) lists that image's packages.
+
+The images are built with ESP-IDF 6.1.1 and Espressif's GCC 15.2.0
+toolchain (esp-15.2.0_20251204). A later release carries its own NOTICE.
+
+Full licence texts are in licenses/ -- see licenses/README.md for the map.
+
+A note on patents: the MIT licence of /LICENSE Part B covers the texts and
+files of this repository. The only patent licence given for AyMONmini is
+the one in /LICENSE Part A: to run the images and to redistribute them
+unmodified.
+
+
+## AyMONmini [aymon]
+
+  The runtime, AyDATA (values, objects, the XML document), the script
+  engine and its libraries (String, Object, Math, Array, JSON), the function
+  blocks, the shell, start-up and safe mode, the hardware services (GPIO,
+  I2C, SPI, UART, ADC, PWM, the board map), the W5500 and network services
+  and the application itself.
+  Copyright (c) 2026 Senol Ercetin, exclusively licensed to AKYA Canada Inc.
+  Proprietary. Distributed under /LICENSE Part A only -- AyDATA included:
+  its source is published elsewhere under the Business Source License 1.1,
+  but the copy in the images is distributed under Part A, not under that
+  licence.
+  Archives: libaydata.a, libscr.a, librt.a, librtscr.a, libfnc.a,
+  libmini*.a (minihw, minishell, miniboot, ...), libmain.a. libw5500.a and
+  libnetsvc.a hold AyMON code too; their third-party origins are under
+  [wiznet-iolibrary] and [netsvc].
+  (The bootloader's own libmain.a is ESP-IDF's: see [esp-idf].)
+  Not in the images: mimalloc and the other allocator AyMON's desktop
+  AyDATA can use (the images use the C library's allocator), the time-zone
+  database, OpenSSL.
+
+
+## ESP-IDF [esp-idf]
+
+  Espressif IoT Development Framework 6.1.1
+  https://github.com/espressif/esp-idf
+  Copyright (c) 2015-2026 Espressif Systems (Shanghai) Co., Ltd. and its
+  contributors (each file names its own years)
+  Apache License 2.0 (licenses/Apache-2.0.txt).
+  In the images: the second-stage bootloader and the partition table, and
+  the components the application links -- start-up and system support
+  (esp_system, esp_hw_support, esp_common, esp_timer, esp_mm, esp_rom's
+  glue, esp_security), the hardware abstraction layer (hal, soc,
+  esp_hal_*), the drivers (GPIO, UART, I2C, SPI, LEDC, ADC, DMA and the
+  others an image uses), flash and storage (spi_flash, esp_partition,
+  nvs_flash, app_update, efuse, bootloader_support, esp_app_format), heap,
+  log, vfs, esp_stdio, esp_libc, cxx, pthread, esp_ringbuf, and the Wi-Fi
+  driver and network glue (esp_wifi, esp_netif, esp_event, esp_coex,
+  esp_phy).
+  soc's files are dual licensed Apache-2.0 OR MIT; they are used here under
+  Apache-2.0. The parts of these components that come from other projects
+  are listed in their own sections: [freertos], [lwip], [wpa-supplicant],
+  [mbedtls], [tlsf], [xtensa].
+  The chip's ROM code (Espressif's, in the silicon) is called by the images
+  but is not part of them.
+
+
+## Wi-Fi, PHY and coexistence libraries [esp-wifi]
+
+  Binary libraries supplied with ESP-IDF 6.1.1, for each chip:
+    components/esp_wifi/lib/<chip>: libnet80211.a, libpp.a, libcore.a,
+      libespnow.a, libmesh.a, libsmartconfig.a, libwapi.a
+    components/esp_phy/lib/<chip>: libphy.a, librftest.a (and on some
+      chips libbtbb.a, libbttestmode.a, librtc.a)
+    components/esp_coex/lib/<chip>: libcoexist.a
+  An image contains only the parts of them its link uses.
+  Copyright (c) Espressif Systems (Shanghai) Co., Ltd.
+  Apache License 2.0 -- the LICENSE file in each of those directories,
+  which is the text in licenses/Apache-2.0.txt. Supplied by Espressif as
+  object code only.
+
+
+## FreeRTOS kernel [freertos]
+
+  FreeRTOS Kernel V10.5.1, as changed by Espressif for ESP-IDF (multi-core
+  scheduling, ports)
+  https://www.freertos.org
+  Copyright (C) 2021 Amazon.com, Inc. or its affiliates.
+  MIT License (licenses/FreeRTOS-MIT.txt).
+  Espressif's changes and additions: Apache-2.0 ([esp-idf]). The Xtensa
+  port's files from Cadence: MIT ([xtensa]).
+  Archive: libfreertos.a.
+
+
+## lwIP [lwip]
+
+  lwIP 2.2.0 with Espressif's changes (esp-lwip)
+  https://savannah.nongnu.org/projects/lwip/
+  Copyright (c) 2001-2004 Swedish Institute of Computer Science, and the
+  lwIP contributors named in its files.
+  BSD-3-Clause (licenses/lwIP-BSD-3-Clause.txt).
+  Espressif's port and additions: Apache-2.0 ([esp-idf]). ESP-IDF's
+  esp_netif interface files for lwIP (wlanif.c, ethernetif.c) follow lwIP's
+  interface template and carry the same notice.
+  Archives: liblwip.a (and the lwIP glue in libesp_netif.a).
+
+
+## wpa_supplicant [wpa-supplicant]
+
+  wpa_supplicant 2.10, Espressif's fork (WPA / WPA2 / WPA3 for the Wi-Fi
+  station)
+  https://w1.fi/wpa_supplicant/
+  Copyright (c) 2002-2022, Jouni Malinen <j@w1.fi> and contributors.
+  BSD-3-Clause, as stated in the licence section of its README
+  (licenses/wpa_supplicant-BSD-3-Clause.txt, which also quotes its COPYING
+  file).
+  Espressif's esp_supplicant layer and port: Apache-2.0 ([esp-idf]).
+  Archive: libwpa_supplicant.a.
+
+
+## Mbed TLS and TF-PSA-Crypto [mbedtls]
+
+  Mbed TLS 4.1.1 and TF-PSA-Crypto 1.1.1
+  https://github.com/Mbed-TLS/mbedtls, https://github.com/Mbed-TLS/TF-PSA-Crypto
+  Copyright The Mbed TLS Contributors
+  Dual licensed under the Apache License 2.0 and the GNU General Public
+  License 2.0 or later. AKYA USES THEM UNDER THE APACHE LICENSE 2.0
+  (licenses/Apache-2.0.txt).
+  ESP-IDF's port (the hardware AES / SHA / big-number drivers, the PSA
+  start-up and memory functions): Espressif, Apache-2.0 ([esp-idf]).
+  An image without Wi-Fi links a few hundred bytes of it; with Wi-Fi the
+  station's cryptography adds about 80 KB.
+  Archives: libmbedtls.a, libtfpsacrypto.a (and libmbedx509.a,
+  libmbedcrypto.a, libeverest.a, libp256m.a where an image links them).
+
+
+## TLSF [tlsf]
+
+  TLSF memory allocator (Two-Level Segregated Fit), in ESP-IDF's heap
+  component
+  Copyright (c) 2006-2016 Matthew Conte
+  BSD-3-Clause (licenses/TLSF-BSD-3-Clause.txt).
+  Archive: libheap.a (the rest of that archive is ESP-IDF's: [esp-idf]).
+
+
+## Xtensa port and hardware abstraction layer [xtensa]
+
+  The Xtensa processor's interrupt, context and vector code and its
+  hardware abstraction layer (ESP32-S2, ESP32-S3, ESP32)
+  Copyright (c) 2015-2019 Cadence Design Systems, Inc.
+  Copyright (c) 1998-2021 Tensilica Inc.
+  MIT License (licenses/Xtensa-MIT.txt).
+  Espressif's own files in these archives: Apache-2.0 ([esp-idf]).
+  Archives: libxtensa.a, libxt_hal.a (supplied with ESP-IDF as object code).
+
+
+## picolibc [picolibc]
+
+  picolibc 1.8.10, the C library of Espressif's toolchain
+  (esp-15.2.0_20251204)
+  https://github.com/picolibc/picolibc
+  Copyright (c) Keith Packard, Red Hat, Inc., The Regents of the University
+  of California, and the many other holders each file names.
+  BSD-style and similar permissive licences, file by file. The complete
+  list of notices, as the toolchain ships it:
+  licenses/picolibc-COPYING.picolibc.txt and
+  licenses/picolibc-COPYING.NEWLIB.txt.
+  The only files those lists mark GPL-2.0 (two test programs) or AGPL-3.0
+  (one build script) are not part of the library and not in the images.
+  ESP-IDF's esp_libc files derived from newlib / picolibc keep the same
+  notices.
+  Archives: libc.a (and libm.a where an image links it).
+
+
+## GCC runtime libraries [gcc-runtime]
+
+  libgcc and libstdc++ from GCC 15.2.0, Espressif's build
+  (esp-15.2.0_20251204)
+  https://gcc.gnu.org
+  Copyright (C) Free Software Foundation, Inc.
+  GNU General Public License 3.0 with the GCC Runtime Library Exception 3.1
+  (licenses/GPL-3.0.txt, licenses/GCC-Runtime-Library-Exception-3.1.txt).
+  The images are compiled with GCC, an eligible compilation process under
+  the exception, which therefore allows them to be distributed under their
+  own terms. This notice is given anyway.
+  Archives: libgcc.a, libstdc++.a (and libsupc++.a where an image links it).
+
+
+## LittleFS [littlefs]
+
+  littlefs 2.11, the file system
+  https://github.com/littlefs-project/littlefs
+  Copyright (c) 2022, The littlefs authors.
+  Copyright (c) 2017, Arm Limited. All rights reserved.
+  BSD-3-Clause (licenses/littlefs-BSD-3-Clause.txt).
+
+  esp_littlefs 1.23.4 (joltwallet/littlefs), its ESP-IDF integration
+  https://github.com/joltwallet/esp_littlefs
+  Copyright 2020 Brian Pugh
+  MIT License (licenses/esp_littlefs-MIT.txt).
+
+  Archive: libjoltwallet__littlefs.a (both).
+
+
+## WIZnet ioLibrary [wiznet-iolibrary]
+
+  WIZnet ioLibrary_Driver 3.2.0 (tag v3.2.0), the W5500 Ethernet driver
+  https://github.com/Wiznet/ioLibrary_Driver
+  Copyright (c) 2013, WIZnet Co., LTD. (the source files)
+  Copyright (c) 2014 WIZnet Co.,Ltd.; Copyright (c) WIZnet ioLibrary
+  Project (the release)
+  The files' BSD-3-Clause licence and the release's MIT licence:
+  licenses/WIZnet-ioLibrary.txt.
+  Its socket, chip configuration and W5500 files are used with changes for
+  AyMONmini: renamed socket calls, random local ports, bounded waits, chip
+  access through ESP-IDF's SPI driver.
+  Archive: libw5500.a (its other files are AyMON code: [aymon]).
+
+
+## Network services: origins [netsvc]
+
+  AyMONmini's DHCP, DNS, SNTP and MQTT clients are AKYA rewrites that keep
+  the protocol handling of two earlier implementations, and are treated as
+  derivative works of them:
+
+  DHCP, DNS and SNTP -- WIZnet ioLibrary's Internet clients
+  https://github.com/Wiznet/ioLibrary_Driver
+  Copyright (c) 2013, WIZnet Co., LTD.
+  BSD-3-Clause (licenses/WIZnet-ioLibrary.txt, part 1).
+
+  MQTT 3.1.1 client -- Eclipse Paho MQTT Embedded C
+  https://github.com/eclipse/paho.mqtt.embedded-c
+  Copyright (c) 2014 IBM Corp. and others; Ian Craggs and contributors
+  Dual licensed under the Eclipse Public License 1.0 and the Eclipse
+  Distribution License 1.0 (a BSD-3-Clause licence).
+  AKYA USES IT UNDER THE ECLIPSE DISTRIBUTION LICENSE 1.0
+  (licenses/EDL-1.0.txt).
+
+  Archive: libnetsvc.a.
+
+
+## ESP Web Tools [esp-web-tools]
+
+  Not in the images. The installer page (installer/) writes an image to a
+  board from the browser with ESP Web Tools (10.5.2 when this file was
+  written; the copy in installer/ is the one used), by the ESPHome
+  maintainers.
+  https://github.com/esphome/esp-web-tools
+  Apache License 2.0 (licenses/Apache-2.0.txt).
+  Its browser bundle also contains the packages it is built from
+  (esptool-js, the Improv Wi-Fi serial SDK, Material Web, Lit, tslib),
+  each under its own licence; see installer/ for them.

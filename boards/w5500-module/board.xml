@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AyMONmini board map fragment: a W5500 Ethernet module on any ESP32-S2 or ESP32-S3 kit (the kit's own image)
+     SPDX-License-Identifier: MIT
+     Copyright (c) 2026 Senol Ercetin
+
+     Copy the <eth> line into your kit's board.xml (each kit's map holds it already, commented, with its pins), or
+     use this file alone as /board.xml when the W5500 is the only line a project opens (06_w5500).
+
+     The pins: four free GPIOs of your kit, wired as README.md shows. The ones below are Espressif's default SPI pins
+     of an ESP32-S3 (Arduino-ESP32 variants/esp32s3/pins_arduino.h: SCK 12, MOSI 11, MISO 13, SS 10); the table in
+     README.md gives them for every kit here.
+     Settings:
+       sclk, mosi, miso, cs   the GPIOs (required)
+       ip                     the board's fixed address (required); mask (255.255.255.0) and gw (0.0.0.0) beside it
+       host                   the chip's SPI host, 2 or 3 (2)
+       hz                     the SPI clock (18000000); 8000000 when the wires are long or the link is unreliable
+-->
+<board id="W5500">
+	<eth id="ETH" sclk="12" mosi="11" miso="13" cs="10" ip="192.168.1.50" mask="255.255.255.0" gw="192.168.1.1"/>
+</board>

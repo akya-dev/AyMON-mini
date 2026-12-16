@@ -1,0 +1,70 @@
+title: "[driver] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share a driver or a project for AyMONmini. The code stays in **your own** public repository or gist;
+        a line in drivers/COMMUNITY.md will point to it. Nothing is copied into this repository.
+        Start the title with `[driver]` or `[project]` and the part or the idea, for example `[driver] VL53L0X`.
+  - type: input
+    id: chip
+    attributes:
+      label: Chip or part
+      description: The sensor or chip the driver speaks to, or the main parts of the project.
+      placeholder: VL53L0X time-of-flight sensor (I2C)
+    validations:
+      required: true
+  - type: input
+    id: kit
+    attributes:
+      label: Kit
+      description: The board you ran it on, and the image.
+      placeholder: LOLIN S2 Mini, esp32s2-4mb
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: Your public repository or gist.
+      placeholder: https://github.com/you/aymonmini-vl53l0x
+    validations:
+      required: true
+  - type: dropdown
+    id: licence
+    attributes:
+      label: Licence
+      description: Only permissive licences are listed.
+      options:
+        - MIT
+        - BSD-2-Clause
+        - BSD-3-Clause
+        - Apache-2.0
+        - ISC
+        - Another permissive licence (name it below)
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Status
+      description: The same words as the driver's `// Status:` header line (see drivers/COMMUNITY.md).
+      options:
+        - tested-on-chip
+        - tested-on-model
+        - untested
+    validations:
+      required: true
+  - type: input
+    id: tested
+    attributes:
+      label: Tested
+      description: The `// Tested:` line — date, AyMONmini release, kit, and any other platform it ran on.
+      placeholder: 2026-12-20, AyMONmini 4.4.6.905, LOLIN S2 Mini
+  - type: textarea
+    id: about
+    attributes:
+      label: What it does
+      description: A few lines. How it is wired, what it reads or drives, what it does not do yet.
+    validations:
+      required: true

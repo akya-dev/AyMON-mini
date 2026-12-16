@@ -1,0 +1,77 @@
+{
+  "comment": "The kits the start page lists and the images it installs. make_manifests.py reads 'images'; index.html reads both. A kit's status changes when a board run on that kit says so. SPDX-License-Identifier: MIT",
+  "status_untested": "Not run on this kit yet; the same chip was tested on another board",
+  "images": {
+    "esp32s2-4mb":      { "chip": "esp32s2", "chipFamily": "ESP32-S2", "flash": "4 MB",  "psram": "quad, if the module has it" },
+    "esp32s3-4mb":      { "chip": "esp32s3", "chipFamily": "ESP32-S3", "flash": "4 MB",  "psram": "quad, if the module has it" },
+    "esp32s3-8mb":      { "chip": "esp32s3", "chipFamily": "ESP32-S3", "flash": "8 MB",  "psram": "quad, if the module has it" },
+    "esp32s3-8mb-opi":  { "chip": "esp32s3", "chipFamily": "ESP32-S3", "flash": "8 MB",  "psram": "octal" },
+    "esp32s3-16mb-opi": { "chip": "esp32s3", "chipFamily": "ESP32-S3", "flash": "16 MB", "psram": "octal" }
+  },
+  "app_offset": "0x10000",
+  "kits": [
+    {
+      "id": "s3-devkitc-n8r2",
+      "name": "ESP32-S3-DevKitC-1 (N8R2)",
+      "chip": "ESP32-S3",
+      "flash": "8 MB",
+      "psram": "2 MB (quad)",
+      "led": "WS2812 on GPIO48 (board v1.0) or GPIO38 (v1.1)",
+      "console": "USB port marked UART (USB-serial chip) or the port marked USB (the chip's own USB)",
+      "image": "esp32s3-8mb",
+      "connect": "Either USB port works. If the install does not start: hold BOOT, press and release RST, release BOOT, then press Install again.",
+      "status": null
+    },
+    {
+      "id": "s3-devkitc-n16r8",
+      "name": "ESP32-S3-DevKitC-1 (N16R8)",
+      "chip": "ESP32-S3",
+      "flash": "16 MB",
+      "psram": "8 MB (octal)",
+      "led": "WS2812 on GPIO48 (board v1.0) or GPIO38 (v1.1)",
+      "console": "USB port marked UART (USB-serial chip) or the port marked USB (the chip's own USB)",
+      "image": "esp32s3-16mb-opi",
+      "connect": "Either USB port works. If the install does not start: hold BOOT, press and release RST, release BOOT, then press Install again.",
+      "status": null
+    },
+    {
+      "id": "lolin-s2-mini",
+      "name": "LOLIN S2 Mini",
+      "chip": "ESP32-S2",
+      "flash": "4 MB",
+      "psram": "2 MB (quad) on ESP32-S2FN4R2 boards, none on ESP32-S2FH4 boards (both start)",
+      "led": "GPIO15",
+      "console": "USB only (the chip's own USB)",
+      "image": "esp32s2-4mb",
+      "connect": "Hold the button marked 0, press and release RST, release 0: the board waits for the install. After the install press RST once and connect again for the Wi-Fi step: the board's USB port is a new one when the image starts.",
+      "status": null
+    },
+    {
+      "id": "xiao-esp32s3",
+      "name": "Seeed Studio XIAO ESP32S3",
+      "chip": "ESP32-S3",
+      "flash": "8 MB",
+      "psram": "8 MB (octal)",
+      "led": "GPIO21",
+      "console": "USB only (the chip's own USB)",
+      "image": "esp32s3-8mb-opi",
+      "connect": "If the install does not start: hold B (BOOT), press and release R (RESET), release B, then press Install again.",
+      "status": null
+    },
+    {
+      "id": "s3-4mb",
+      "name": "Any ESP32-S3 board with 4 MB of flash",
+      "chip": "ESP32-S3",
+      "flash": "4 MB",
+      "psram": "not used",
+      "led": "the board's own (see its documentation)",
+      "console": "its USB port",
+      "image": "esp32s3-4mb",
+      "connect": "If the install does not start: hold BOOT, press and release RESET (EN), release BOOT, then press Install again.",
+      "status": null
+    }
+  ],
+  "notes": [
+    "W5500 Ethernet: any ESP32-S2 or ESP32-S3 kit above with a W5500 module wired to it runs the kit's own image; the wiring is a board map, not another image."
+  ]
+}

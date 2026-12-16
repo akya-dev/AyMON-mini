@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 04_modbus_slave: the board as a Modbus TCP slave on its Wi-Fi network.
+     SPDX-License-Identifier: MIT
+     Copyright (c) 2026 Senol Ercetin
+
+     Unit 1 at port 502 of the board's address:
+       input register 0     the chip's temperature x 10 (signed: 315 = 31.5 C)       read with function 4
+       holding register 0   a set point the master writes; the board logs it        functions 3, 6, 16
+       coil 0               the kit's LED, 1 = lit                                   functions 1, 5, 15
+       discrete input 0     the BOOT button, 1 = pressed                             function 2 -->
+<xdb id="SLAVE" sta="0x0300" sta_typ="0x142" xdb_init="main.init(evt);" xdb_start="main.start(evt);">
+	<config>
+		<script id="main" xdb_fnc="[SCR.prs]" src="%DB%/main.js" language="JScript"></script>
+	</config>
+	<data>
+		<!-- every second: main.read(evt) puts the temperature and the button into their registers -->
+		<var id="T_READ" xdb_fnc="[XDB.evt]" sta="0x0303" sta_typ="0x142" sta_fnc="[EVT.sta]"
+		     evt="" evt_typ="0x1201" evt_cfg="0x0002" evt_per="1" evt_dly="0" evt_syn="0"
+		     evt_fnc="[main.read]"/>
+
+		<!-- the listener: con_host="" = the board's own address; con_ses = masters at once -->
+		<con id="CN_SLV" xdb_fnc="[CON.tcp,PRO.modbus]" con_host="" con_port="502" con_mod="SERVER"
+		     pro_role="SLAVE" pro_mod="TCP" con_ses="2" con_rct="1" con_tmo="1" pro_tmo="1" pro_try="1"
+		     sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]"/>
+		<dev id="U1" pro_slave_con="CN_SLV" pro_slave_adr="1" sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]">
+			<bi id="U1_IR" pro_adr="0" pro_len="1" pro_fni="4" pro="" pro_typ="0x0412" sta="0x0303" sta_typ="0x1142">
+				<io id="TEMP_X10" pro_adr="0" pro="0" pro_typ="0x0202" sta="0x0303" sta_typ="0x1142"/>
+			</bi>
+			<!-- a write by the master runs pro_fnc (the 0x1000 in pro_typ makes it run) -->
+			<bi id="U1_HR" pro_adr="0" pro_len="1" pro_fni="3" pro="" pro_typ="0x0412" sta="0x0303" sta_typ="0x1142">
+				<io id="SETPOINT" pro_adr="0" pro="200" pro_typ="0x1102" pro_fnc="[main.on_setpoint]" sta="0x0303" sta_typ="0x1142"/>
+			</bi>
+			<bi id="U1_CO" pro_adr="0" pro_len="1" pro_fni="1" pro="" pro_typ="0x0412" sta="0x0303" sta_typ="0x1142">
+				<io id="LED_CMD" pro_adr="0.0" pro="0" pro_typ="0x1111" pro_fnc="[main.on_led]" sta="0x0303" sta_typ="0x1142"/>
+			</bi>
+			<bi id="U1_DI" pro_adr="0" pro_len="1" pro_fni="2" pro="" pro_typ="0x0412" sta="0x0303" sta_typ="0x1142">
+				<io id="KEY_IN" pro_adr="0.0" pro="0" pro_typ="0x0111" sta="0x0303" sta_typ="0x1142"/>
+			</bi>
+		</dev>
+	</data>
+</xdb>

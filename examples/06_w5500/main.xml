@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 06_w5500: a wired network through a W5500 module, and a Modbus TCP slave on it.
+     SPDX-License-Identifier: MIT
+     Copyright (c) 2026 Senol Ercetin
+
+     The W5500 is the line ETH of the kit's board.xml (boards/w5500-module): its pins and the board's fixed address.
+     Unit 1 at port 502 of that address:
+       input register 0   the chip's temperature x 10 (signed: 315 = 31.5 C)        read with function 4 -->
+<xdb id="WIRED" sta="0x0300" sta_typ="0x142" xdb_init="main.init(evt);">
+	<config>
+		<script id="main" xdb_fnc="[SCR.prs]" src="%DB%/main.js" language="JScript"></script>
+	</config>
+	<data>
+		<!-- every 2 s: main.read(evt) -->
+		<var id="T_READ" xdb_fnc="[XDB.evt]" sta="0x0303" sta_typ="0x142" sta_fnc="[EVT.sta]"
+		     evt="" evt_typ="0x1201" evt_cfg="0x0002" evt_per="2" evt_dly="0" evt_syn="0"
+		     evt_fnc="[main.read]"/>
+
+		<!-- the listener on the W5500's address (con_host="" = the board's own); it takes con_ses + 1 of the
+		     W5500's eight sockets -->
+		<con id="CN_SLV" xdb_fnc="[CON.tcp,PRO.modbus]" con_host="" con_port="502" con_mod="SERVER"
+		     pro_role="SLAVE" pro_mod="TCP" con_ses="2" con_rct="1" con_tmo="1" pro_tmo="1" pro_try="1"
+		     sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]"/>
+		<dev id="U1" pro_slave_con="CN_SLV" pro_slave_adr="1" sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]">
+			<bi id="U1_IR" pro_adr="0" pro_len="1" pro_fni="4" pro="" pro_typ="0x0412" sta="0x0303" sta_typ="0x1142">
+				<io id="TEMP_X10" pro_adr="0" pro="0" pro_typ="0x0202" sta="0x0303" sta_typ="0x1142"/>
+			</bi>
+		</dev>
+	</data>
+</xdb>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 07_home_assistant: the board in Home Assistant through MQTT discovery.
+     SPDX-License-Identifier: MIT
+     Copyright (c) 2026 Senol Ercetin -->
+<xdb id="HOMEASSIST" sta="0x0300" sta_typ="0x142" xdb_init="main.init(evt);" xdb_start="main.start(evt);">
+	<config>
+		<script id="main" xdb_fnc="[SCR.prs]" src="%DB%/main.js" language="JScript"></script>
+	</config>
+	<data>
+		<!-- every 10 s: main.step(evt) -->
+		<var id="T_STEP" xdb_fnc="[XDB.evt]" sta="0x0303" sta_typ="0x142" sta_fnc="[EVT.sta]"
+		     evt="" evt_typ="0x1201" evt_cfg="0x0002" evt_per="10" evt_dly="0" evt_syn="0"
+		     evt_fnc="[main.step]"/>
+
+		<!-- Home Assistant's MQTT broker (its Mosquitto add-on, or any broker Home Assistant uses). CHANGE:
+		       con_host          the broker's address
+		       pro_usr, pro_pwd  a login the broker knows (the add-on wants one: a Home Assistant user made for the
+		                         board). Never commit a real password.
+		       pro_cid           this board's name in Home Assistant (letters, digits, - and _), one per board -->
+		<con id="CN_MQ" xdb_fnc="[CON.tcp,PRO.mqtt]" con_host="192.168.1.10" con_port="1883" con_rct="10"
+		     pro_usr="aymonmini" pro_pwd="" pro_cid="aymonmini-1" con_keeptmo="30"
+		     sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]"/>
+	</data>
+</xdb>

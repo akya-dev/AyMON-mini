@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!-- AyMONmini start page. SPDX-License-Identifier: MIT. Copyright (c) 2026 Senol Ercetin -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AyMONmini: install on a board</title>
+<link rel="stylesheet" href="css/site.css">
+<!-- ESP Web Tools 10.5.2 (Apache-2.0, ESPHome maintainers): the install button and its dialog. Pinned version. -->
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+<script type="module" src="js/install.js"></script>
+</head>
+<body>
+<header>
+  <h1>AyMONmini: install on a board</h1>
+  <p>From a new kit to a running project in about 15 minutes: pick the kit, install the image from this page, give it
+    your Wi-Fi network, then open the studio to put your files on it.</p>
+  <nav><a href="index.html">Install</a><a href="studio.html">Studio</a></nav>
+</header>
+
+<main>
+  <div id="browser-bad" class="notice bad hidden">
+    This browser has no Web Serial, so this page cannot reach a board. Use <b>Chrome</b> or <b>Edge</b> on a desktop
+    computer (Windows, macOS, Linux, ChromeOS), or install from a command line with esptool (below).
+  </div>
+  <div id="insecure" class="notice bad hidden">
+    Web Serial works only on a page opened over <b>https://</b> or from <b>localhost</b>. Open this page that way
+    (for a copy on your own computer: <code>python -m http.server</code> in the installer directory, then
+    <code>http://localhost:8000/</code>).
+  </div>
+  <div id="no-release" class="notice hidden">
+    No images are on this copy of the page yet (<code>manifests/release.json</code> is missing): the install button
+    needs them. The site build copies a release's images in; see <code>installer/README.md</code>. The kit table
+    and the steps below still apply.
+  </div>
+
+  <h2>1. Your kit</h2>
+  <p class="muted">Click your kit. Not listed? A board with the same chip and flash size runs the same image.</p>
+  <table class="kits">
+    <thead><tr><th>Kit</th><th>Chip</th><th>Flash</th><th>PSRAM</th><th>LED</th><th>Console</th><th>Image</th><th>Status</th></tr></thead>
+    <tbody id="kits"><tr><td colspan="8" class="muted">Loading kits.json ...</td></tr></tbody>
+  </table>
+  <ul id="kit-notes" class="muted"></ul>
+
+  <section id="chosen" class="hidden">
+    <h2>2. Install on <span id="kit-name"></span></h2>
+    <ol class="steps">
+      <li>
+        <h3>Connect the board</h3>
+        <p>Plug it into this computer with a USB cable that carries data (some cables only charge). Close any
+          program that holds its port: a serial monitor, the studio in another tab.</p>
+        <p id="kit-connect"></p>
+      </li>
+      <li>
+        <h3>Install the image <code id="kit-image"></code> <span id="kit-ver" class="muted"></span></h3>
+        <esp-web-install-button id="install">
+          <button slot="activate" class="primary">Install AyMONmini</button>
+          <span slot="unsupported">This browser cannot install: use Chrome or Edge on a desktop, or esptool (below).</span>
+          <span slot="not-allowed">Installing needs this page over https:// or from localhost.</span>
+        </esp-web-install-button>
+        <p class="muted">Choose the board's port in the list the browser shows. The first time, let the dialog
+          erase the board: the file system starts empty and the board formats it at its first start. Installing
+          the same image again later is an update, and your files stay.</p>
+      </li>
+      <li>
+        <h3>Wi-Fi</h3>
+        <p>When the install ends, the dialog offers <b>Connect to Wi-Fi</b>. Pick your network and type its password
+          there: it goes over the USB cable to the board, which keeps it and joins that network at every start. The
+          password is not sent anywhere else and this page does not keep it. A project that does not use Wi-Fi can
+          skip this step; the studio has a Wi-Fi button for later.</p>
+      </li>
+      <li>
+        <h3>Open the studio</h3>
+        <p><a href="studio.html">The studio</a> shows the board's files, opens and saves them, and gives you the
+          board's console. Put a <code>main.js</code> on the board and type <code>start</code>.</p>
+      </li>
+    </ol>
+
+    <h3>Without Web Serial: esptool</h3>
+    <p>With Python: <code>pip install esptool</code>, download the image, then (esptool finds the port; add
+      <code>--port COM5</code> or <code>--port /dev/ttyACM0</code> if it does not):</p>
+    <pre class="cmd" id="esptool-cmd"></pre>
+    <p>An update that keeps the board's files writes the application alone:</p>
+    <pre class="cmd" id="esptool-app"></pre>
+    <p class="muted">esptool 4.x writes <code>write_flash</code> instead of <code>write-flash</code>. Files without a
+      browser: <code>python tools/mini_fs.py --port PORT put main.js</code> (in the AyMON-mini repository).</p>
+    <p id="kit-files" class="muted"></p>
+  </section>
+</main>
+
+<footer>
+  <p>The install button and its dialog are <a href="https://github.com/esphome/esp-web-tools">ESP Web Tools</a>
+    10.5.2 by the ESPHome maintainers, under the Apache License 2.0, loaded from unpkg.com. Wi-Fi is set with the
+    <a href="https://www.improv-wifi.com/serial/">Improv Wi-Fi serial</a> protocol. These pages are MIT
+    licensed, part of the AyMON-mini repository.</p>
+</footer>
+</body>
+</html>

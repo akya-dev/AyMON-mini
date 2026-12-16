@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!-- AyMONmini studio: a board's files and console over Web Serial. SPDX-License-Identifier: MIT. Copyright (c) 2026 Senol Ercetin -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AyMONmini studio</title>
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/studio.js"></script>
+</head>
+<body>
+<header>
+  <h1>AyMONmini studio</h1>
+  <p>The board's files and its console, over the USB cable (Web Serial, 115200 baud).</p>
+  <nav><a href="index.html">Install</a><a href="studio.html">Studio</a></nav>
+</header>
+
+<main>
+  <div id="browser-bad" class="notice bad hidden">
+    This browser has no Web Serial. Use <b>Chrome</b> or <b>Edge</b> on a desktop computer, or
+    <code>tools/mini_fs.py</code> from a command line.
+  </div>
+  <div id="insecure" class="notice bad hidden">
+    Web Serial works only on a page opened over <b>https://</b> or from <b>localhost</b>.
+  </div>
+
+  <div class="bar">
+    <button id="connect" class="primary">Connect</button>
+    <button id="disconnect" disabled>Disconnect</button>
+    <span id="state">not connected</span>
+    <span id="ver" class="muted"></span>
+  </div>
+
+  <div class="studio">
+    <section>
+      <div class="bar">
+        <button id="up" disabled title="the directory above">Up</button>
+        <button id="refresh" disabled>Refresh</button>
+        <button id="mkdir" disabled>New folder</button>
+        <button id="upload" disabled>Upload file</button>
+        <input id="upload-file" type="file" class="hidden">
+      </div>
+      <div class="panel">
+        <div class="muted" id="cwd">-</div>
+        <ul class="files" id="files"></ul>
+        <div class="muted" id="summary"></div>
+      </div>
+      <div class="bar">
+        <button id="rm" disabled class="danger">Delete</button>
+        <button id="download" disabled>Download</button>
+        <button id="df" disabled>Free space</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="bar">
+        <input id="path" placeholder="file on the board, e.g. main.js" size="34" disabled>
+        <button id="save" disabled class="primary">Save to board</button>
+        <button id="new" disabled>New file</button>
+        <progress id="progress" class="hidden" max="1" value="0"></progress>
+        <span id="op" class="muted"></span>
+      </div>
+      <textarea id="editor" class="editor" spellcheck="false" disabled
+        placeholder="Connect, then click a file on the left to open it here."></textarea>
+    </section>
+  </div>
+
+  <h2>Console</h2>
+  <div class="bar">
+    <button id="ctrlc" disabled title="Ctrl-C: the shell drops the line it has">Ctrl-C</button>
+    <button id="safe" disabled title="restart the board into safe mode: the project does not run, its files can be changed">Safe mode</button>
+    <span class="sep"></span>
+    <button id="stop" disabled>stop</button>
+    <button id="start" disabled>start</button>
+    <button id="reboot" disabled>reboot</button>
+    <button id="reset" disabled title="restart by the port's RTS line (boards with an auto-reset circuit, the chip's own USB)">Reset (RTS)</button>
+    <span class="sep"></span>
+    <button id="wifi" disabled>Wi-Fi</button>
+  </div>
+  <pre class="console" id="console"></pre>
+  <div class="console-line">
+    <input id="line" placeholder="a shell command (help, ls, ver, log) or a script line" disabled autocomplete="off" spellcheck="false">
+    <button id="send" disabled>Send</button>
+  </div>
+  <p class="muted">The console runs one line at a time: what you type is sent when you press Enter. Safe mode: the
+    board starts without its project (a Ctrl-C or the BOOT key within a second of its start), so a project that
+    crashes or holds the console can be fixed.</p>
+
+  <dialog id="wifi-dlg">
+    <h3>Wi-Fi network</h3>
+    <p class="muted">The name and the password go to the board over the USB cable (Improv Wi-Fi). The board keeps
+      them and joins this network at every start. This page does not keep or show the password.</p>
+    <label for="ssid">Network name (SSID)</label>
+    <input id="ssid" autocomplete="off" spellcheck="false" maxlength="32">
+    <label for="pwd">Password (empty for an open network)</label>
+    <input id="pwd" type="password" autocomplete="off" spellcheck="false" maxlength="64">
+    <p id="wifi-msg" class="muted"></p>
+    <div class="bar">
+      <button id="wifi-join" class="primary">Join</button>
+      <button id="wifi-close">Close</button>
+    </div>
+  </dialog>
+</main>
+
+<footer>
+  <p>Wi-Fi is set with the <a href="https://www.improv-wifi.com/serial/">Improv Wi-Fi serial</a> protocol. The
+    files go with the shell's <code>put</code> / <code>get</code> verbs, the same ones <code>tools/mini_fs.py</code>
+    uses. MIT licensed, part of the AyMON-mini repository.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AyMONmini board map: Seeed Studio XIAO ESP32S3 (image esp32s3-8mb-opi)
+     SPDX-License-Identifier: MIT
+     Copyright (c) 2026 Senol Ercetin
+
+     Sources:
+       [SEE]  Seeed Studio wiki, "Getting Started with Seeed Studio XIAO ESP32S3 (Sense)": ESP32-S3R8, 8 MB PSRAM
+              and 8 MB flash; USER_LED GPIO21, lit when the pin is LOW; BOOT GPIO0; D0..D10 and their functions:
+              https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/
+       [ARD]  Arduino-ESP32, variants/XIAO_ESP32S3/pins_arduino.h: LED_BUILTIN 21, SDA 5, SCL 6, SCK 7, MISO 8,
+              MOSI 9, TX 43, RX 44, D0..D10 = GPIO1, 2, 3, 4, 5, 6, 43, 44, 7, 8, 9
+       [DS]   ESP32-S3 Series Datasheet (Espressif): strapping pins; an ESP32-S3R8's octal PSRAM
+
+     Pins this map leaves out on purpose:
+       GPIO19, GPIO20    the chip's own USB (D-, D+), the kit's USB-C port [DS]. A release image runs its console
+                         there and holds them: GPIO.open and LED.rgb refuse them. Not on the pads.
+       GPIO43, GPIO44    D6 and D7: UART0 TX and RX [SEE; ARD]. The board's shell answers there too; leave them to
+                         the console or to a USB-to-UART adapter.
+       GPIO0, 3, 45, 46  strapping pins: read once while the chip starts [SEE; DS]. GPIO0 is the BOOT button
+                         (below). GPIO3 is D2: it works as an ordinary pin after the start; keep anything wired to it
+                         from pulling it while the chip starts.
+       GPIO33 .. 37      the ESP32-S3R8's octal PSRAM [DS]; not on the pads.
+-->
+<board id="XIAO_ESP32S3">
+	<!-- The LED: a plain LED on GPIO21, lit when the pin is LOW [SEE USER_LED; ARD LED_BUILTIN].
+	     init is its off level (1 = off); the examples drive the other level for "on". -->
+	<gpio id="LED" pin="21" dir="out" init="1"/>
+
+	<!-- The BOOT button: GPIO0, low while pressed [SEE]. -->
+	<gpio id="KEY" pin="0" dir="in" pull="up"/>
+
+	<!-- An I2C bus for a sensor: D4 = GPIO5 SDA, D5 = GPIO6 SCL [SEE; ARD]. -->
+	<i2c id="BUS0" sda="5" scl="6" hz="100000"/>
+
+	<!-- A W5500 module (boards/w5500-module): wire it to D8 = GPIO7 SCLK, D10 = GPIO9 MOSI, D9 = GPIO8 MISO
+	     [SEE; ARD] and D3 = GPIO4 CS (the kit's own SS is D7, the console's RX: not used here), take the comment
+	     marks away and give it its address.
+	<eth id="ETH" sclk="7" mosi="9" miso="8" cs="4" ip="192.168.1.50" mask="255.255.255.0" gw="192.168.1.1"/>
+	-->
+</board>

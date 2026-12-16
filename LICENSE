@@ -1,0 +1,154 @@
+AyMONmini -- AyMON on a microcontroller (repository "AyMON-mini")
+Copyright (c) 2026 Senol Ercetin. All rights reserved.
+Licensed exclusively to AKYA Canada Inc., the commercial licensor.
+
+This repository and its releases contain TWO kinds of material under TWO
+different sets of terms. Read both parts before copying anything.
+
+=============================================================================
+PART A -- THE BOARD IMAGES
+=============================================================================
+
+Covered: the firmware images published with the releases of this repository
+-- the files named aymonmini-<version>-<image>.bin and
+aymonmini-<version>-<image>-app.bin -- and every copy of them, including the
+copy written into a device's flash memory (together, the "Images").
+
+The Images are NOT open source and are NOT covered by Part B. They are
+supplied in binary form only.
+
+WHAT YOU MAY DO
+
+  a. Install and run the Images on any number of devices, free of charge,
+     for any purpose -- commercial and production use included. The Images
+     need no licence file and count nothing.
+
+  b. Redistribute the Images unmodified: as files, pre-loaded on a
+     development kit or a board you sell, or inside a product. Each such
+     redistribution must give the recipient this LICENSE and the NOTICE file
+     of the same release, as files or printed with the product's
+     documentation, or a link to that release
+     (https://github.com/akya-dev/AyMON-mini/releases) where both can be read.
+
+  c. Store your own files in a device's file system -- projects, scripts,
+     board maps, drivers, web pages -- and let an Image save its settings
+     (for example a Wi-Fi network) in the device. These are your data, not
+     part of the Images, and doing so is not a modification of them.
+
+WHAT YOU MAY NOT DO
+
+  d. Modify, patch or otherwise alter an Image, or redistribute an altered
+     Image. Writing an Image to a device with the installer page or a flash
+     tool at the addresses it was built for is not an alteration.
+
+  e. Reverse engineer, decompile or disassemble an Image, except to the
+     extent that applicable law expressly permits despite this limitation,
+     and except as an open-source licence recorded in /NOTICE requires for
+     the component it covers.
+
+  f. Remove or alter any notice in an Image, or redistribute an Image
+     without the terms of paragraph b.
+
+COMPONENT TERMS
+
+  The AyMON code in every Image -- the runtime, AyDATA, the script engine
+  and its libraries, the shell, the hardware and network services -- is the
+  proprietary software of Senol Ercetin, exclusively licensed to AKYA Canada
+  Inc., and is distributed under this Part A only. This applies to AyDATA as
+  well: its source is published elsewhere under the Business Source License
+  1.1, but the copy compiled into an Image is distributed under this Part A,
+  not under that licence.
+
+  Every Image also contains third-party open-source components. /NOTICE
+  lists them and licenses/ holds their licence texts. Each component is
+  under its own licence, and nothing in this Part A limits the rights that
+  licence gives you in that component.
+
+TRADEMARKS
+
+  No trademark licence is granted. "AyMON", "AyMONmini", "AyPRO",
+  "AyDATA", "AyLIB" and "AKYA" identify the product and its maker. You may
+  state truthfully that a device or product runs AyMONmini.
+
+PATENTS
+
+  The mechanisms implemented by the Images are the subject of the patent
+  application listed in the PATENTS file of the AyMON repository
+  (https://github.com/akya-dev/AyMON/blob/main/PATENTS). No patent licence
+  is granted by Part A or Part B beyond the right to RUN the Images as
+  permitted in paragraph a and to redistribute them as permitted in
+  paragraph b.
+
+NO WARRANTY, LIMITATION OF LIABILITY, SAFETY
+
+  The Images are provided "AS IS", without warranty of any kind, express or
+  implied, including but not limited to the warranties of merchantability,
+  fitness for a particular purpose and non-infringement.
+
+  The Images are not designed, tested or certified for safety functions.
+  Do not use them where their failure, or a wrong output, could injure a
+  person, damage property or the environment -- emergency stops, burner or
+  pressure protection, safety interlocks, life support, vehicle control and
+  the like. Such functions need certified equipment of their own.
+
+  To the maximum extent permitted by law, neither Senol Ercetin nor AKYA
+  Canada Inc. is liable for any direct, indirect, incidental, special or
+  consequential damages, or for loss of production, data or profit, arising
+  from the use of the Images or the inability to use them.
+
+TERMINATION
+
+  The rights in Part A end automatically if you do not comply with it. You
+  must then stop using and redistributing the Images and delete your copies
+  of them.
+
+=============================================================================
+PART B -- EVERYTHING ELSE IN THIS REPOSITORY (MIT)
+=============================================================================
+
+Covered: every file in this repository except LICENSE, NOTICE and
+licenses/ -- the examples,
+board maps, drivers, documentation, installer page, tools, issue and
+discussion forms, and the top-level README.md and CONTRIBUTING.md (together,
+the "Software" below). It does not cover the Images, which are not in this
+repository but in its releases. licenses/ holds third-party licence texts, each
+under its own terms. A file whose header names another copyright holder or
+licence (for example a driver taken in from its author, or third-party code
+the installer page carries) is under the terms its header states.
+
+MIT License
+
+Copyright (c) 2026 Senol Ercetin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+=============================================================================
+GOVERNING LAW
+=============================================================================
+
+Part A is governed by the laws of the Province of British Columbia and the
+federal laws of Canada applicable there, without regard to conflict-of-laws
+rules. The courts of British Columbia have exclusive jurisdiction over any
+dispute arising from it. The United Nations Convention on Contracts for the
+International Sale of Goods does not apply.
+
+The copyright in AyMONmini belongs to Senol Ercetin; AKYA Canada Inc. holds
+an exclusive licence to it and is the commercial licensor.
+
+Enquiries: licensing@aymon.ca

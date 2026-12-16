@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AyMONmini board map: Espressif ESP32-S3-DevKitC-1 (N8R2: image esp32s3-8mb; N16R8: image esp32s3-16mb-opi)
+     SPDX-License-Identifier: MIT
+     Copyright (c) 2026 Senol Ercetin
+
+     Sources:
+       [UG10] ESP32-S3-DevKitC-1 v1.0 user guide (Espressif):
+              https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.0.html
+       [UG11] ESP32-S3-DevKitC-1 v1.1 user guide (Espressif):
+              https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html
+       [DS]   ESP32-S3 Series Datasheet (Espressif): strapping pins, the SPI flash and PSRAM pins
+       [ARD]  Arduino-ESP32, variants/esp32s3/pins_arduino.h: SDA 8, SCL 9, SS 10, MOSI 11, SCK 12, MISO 13
+
+     Pins this map leaves out on purpose:
+       GPIO19, GPIO20    the chip's own USB (D-, D+): the port marked USB [UG11, header J3 pins 20 and 19]. A release
+                         image runs its console there and holds them: GPIO.open and LED.rgb refuse them.
+       GPIO43, GPIO44    UART0 TX and RX: the console on the port marked UART, through the USB-to-UART chip
+                         [UG11, header J3 pins TX and RX; ARD].
+       GPIO0, 3, 45, 46  strapping pins: read once while the chip starts [DS]. GPIO0 is the BOOT button (below).
+                         3, 45 and 46 work as ordinary pins after the start; keep anything wired to them from
+                         pulling them while the chip starts.
+       GPIO26 .. 32      the module's SPI flash and PSRAM; not on the headers [DS].
+       GPIO35, 36, 37    on an R8 module (N16R8) they belong to the octal PSRAM and cannot be used [UG11]. On an
+                         N8R2 they are free.
+-->
+<board id="ESP32S3_DEVKITC1">
+	<!-- The RGB LED, a WS2812. "Driven by GPIO48" on v1.0 [UG10], "GPIO38" on v1.1 [UG11]. If 01_blink does not
+	     light it, the board is the other revision: change 48 to 38. -->
+	<gpio id="RGB" pin="48"/>
+
+	<!-- The BOOT button: GPIO0, low while pressed [UG11: "Boot", the download button; DS: GPIO0]. -->
+	<gpio id="KEY" pin="0" dir="in" pull="up"/>
+
+	<!-- An I2C bus for a sensor: SDA on GPIO8 (header J1 pin 12), SCL on GPIO9 (J1 pin 15) [UG11 J1; ARD].
+	     Any two free pins work. -->
+	<i2c id="BUS0" sda="8" scl="9" hz="100000"/>
+
+	<!-- A W5500 module (boards/w5500-module): wire it to GPIO12 SCLK, GPIO11 MOSI, GPIO13 MISO, GPIO10 CS
+	     (J1 pins 18, 17, 19, 16) [UG11 J1; ARD], take the comment marks away and give it its address.
+	<eth id="ETH" sclk="12" mosi="11" miso="13" cs="10" ip="192.168.1.50" mask="255.255.255.0" gw="192.168.1.1"/>
+	-->
+</board>

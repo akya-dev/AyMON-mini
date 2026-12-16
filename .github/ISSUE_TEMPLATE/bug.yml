@@ -1,0 +1,64 @@
+name: Something is broken
+description: The board, the installer page or a page of the documentation does not do what it says.
+labels: ["triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Questions go to [Discussions](https://github.com/akya-dev/AyMON-mini/discussions/categories/q-a);
+        a security problem goes by e-mail to security@aymon.ca, never here.
+        **Remove Wi-Fi passwords and every other password from what you paste.**
+  - type: input
+    id: kit
+    attributes:
+      label: Kit
+      description: Its name as the seller writes it, and the chip.
+      placeholder: LOLIN S2 Mini (ESP32-S2)
+    validations:
+      required: true
+  - type: input
+    id: ver
+    attributes:
+      label: Release and image
+      description: The first line `ver` prints on the board's console.
+      placeholder: AyMONmini 4.4.6.905 esp32s2-4mb
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - Installing (the installer page or esptool)
+        - The console or the shell
+        - Files and the studio
+        - A project, a script or a driver
+        - Network (Wi-Fi, W5500, Modbus, MQTT)
+        - The documentation
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What you did, what you expected, what happened
+      placeholder: |
+        1. installed esp32s2-4mb from the installer page
+        2. sent examples/01_blink
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log lines
+      description: |
+        `log 7 100` on the console prints the last hundred records. Paste the ones around the problem,
+        and the lines the board printed at its start if the problem is there.
+      render: text
+  - type: textarea
+    id: files
+    attributes:
+      label: Project files
+      description: The smallest main.xml / main.js / board.xml that shows the problem, if it is about a project.
+      render: text
