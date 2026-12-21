@@ -43,12 +43,28 @@ operation, so the order and the type of a value no longer cut the answer:
 
 ```js
 var c = 1234;        // an integer
-c / 12               // 102.83333333333333: integers stay an integer only when they divide exactly
+c / 12               // 102.833333333333: integers stay an integer only when they divide exactly
 c / 2                // 617
 20 + 0.22            // 20.22
 Math.floor(c / 12)   // 102: write this when you mean to cut
-5 / 0                // 0, not Infinity
+5 / 0                // Infinity; 0 / 0 and 5 % 0 are NaN (sources before 4.4.6.915: 0)
+typeof (c > 5)       // "boolean" (sources before 4.4.6.915: "number")
+0.1 + 0.2            // 0.3: a number's text has 15 significant digits
 ```
+
+Where a divisor can be 0 and a zero is wanted, write `d ? x / d : 0`. From
+4.4.6.915 an integer attribute refuses Infinity and NaN (before, 0 was stored):
+one `ERROR` line, the attribute keeps its value and `evt.SetValue` answers 0.
+`evt.obj.x = ..` and `evt.valn = ..` are refused the same way; for `evt.valn` the
+line ends with `evt.valn keeps its value`, and the value being written is stored.
+
+```
+T1.val: value refused -- Infinity is no integer (a division by zero?); the attribute keeps its value
+```
+
+A comparison and `!x` answer a boolean from the 4.4.6.915 sources on:
+`JSON.stringify({t: 1 < 2})` is `{"t":true}` (before: `{"t":1}`). As text a boolean
+is `1` or `0`, unlike JavaScript: `"" + (1 < 2)` is `"1"`.
 
 A value read from an integer attribute is an integer and computes as one up to
 64 bits; a value **written** into an attribute is converted to the attribute's
@@ -61,7 +77,9 @@ NaN); `+` with a text joins texts.
 type decides** (`c / 12` was 102, `20 + 0.22` was 20, `(t1 - t0) / 1000.0`
 stayed an integer), with no error and no log line. The 912 sources compute the
 old answer as well and write one WARN line per place where it differs
-(`'/': gives 102.83333333333333 -- before 4.4.6.912 it gave 102 (doc/88)`).
+(`'/': gives 102.83333333333333 -- before 4.4.6.912 it gave 102 (doc/88)`); the
+915 sources do it for a division by zero too
+(`'/': gives Infinity -- before 4.4.6.915 it gave 0 (doc/88)`).
 
 ## 2. A missing value is `undefined`; test it with `!x`
 
@@ -71,7 +89,9 @@ have (`evt.obj.nope`) and an element that is not there arrive as `undefined`.
 an existing element does not have answers an empty text `""`. `!x` is true for
 all of them — use it for "missing or empty".
 
-`undefined < 1` is true. Test for the missing value before you compare.
+Every `<` `>` `<=` `>=` with `undefined` is false, as in JavaScript (in an image
+from sources before 4.4.6.912 `undefined < 1` was true). Test for the missing value
+before you compare.
 
 ## 3. Hex values stay hex in bit operations
 
@@ -108,7 +128,7 @@ and a `Buffer` for bytes. `s[i] = x` is refused with an error line.
 ```
 
 There is no `map`, `filter` or `forEach` with a function argument, and
-`sort` with a comparator is refused with an error line: write the loop. `"" + undefined` is `""`, not `"undefined"`. `x / 0` is `0`.
+`sort` with a comparator is refused with an error line: write the loop. `"" + undefined` is `""`, not `"undefined"`.
 `JSON.parse` of a text that is not JSON writes a log line and answers an empty
 value; it does not throw.
 
