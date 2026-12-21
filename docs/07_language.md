@@ -16,15 +16,18 @@ further.
 `catch` / `finally`, `throw`; functions, and arrow functions **with their
 parentheses** (`(x) => x + 1`); `?:`, `??`, `?.`, `typeof`; object and array
 literals; `JSON.parse` / `JSON.stringify`; `Math`, `String`, `Array`,
-`Object`, `Number`; `parseInt`, `parseFloat`.
+`Object`, `Number`; `parseInt`, `parseFloat`. From engine 4.4.6.917 also `this`,
+`setTimeout`, `setInterval`, `clearTimeout` and `clearInterval`.
 
 ## What there is not
 
-`switch`, `do .. while`, classes, `async` / `await`, promises, `setTimeout`,
+`switch`, `do .. while`, classes, `async` / `await`, promises,
 template strings (`` `a${b}` ``), destructuring, spread (`...`), real regular
 expressions, `x => ..` without parentheses, the `arguments` object.
 
-A missing semicolon is an error: the engine does not insert them.
+A missing semicolon is an error: the engine does not insert them. A `;` alone
+is an empty statement, as in JavaScript: `while (i++ < n) ;` is a loop with
+nothing in it (from 4.4.6.919; before, the next statement became its body).
 
 Something that does not exist is a **syntax error**, reported with its line and
 column. An error at the top of a module, outside every function, takes the
@@ -141,6 +144,25 @@ the same name in a calling function. Declare every variable with `var` (or
 `let` / `const`) inside the function that uses it, and keep shared state at the
 top of the module, where every function of the module and other modules
 (`main.x`) reach it.
+
+So a `setTimeout` or `setInterval` callback (engine 4.4.6.917) sees a number or a
+text of the function around it as a **copy** made with the timer; an object is the
+object itself, and the module's variables are read when it runs:
+
+```js
+var g_on = 0;
+function blink(evt) {
+    var t = setInterval(() => { g_on = g_on ? 0 : 1; evt.SetValue("@led", g_on); }, 500);
+    setTimeout(() => { clearInterval(t); }, 5000);
+}
+```
+
+At most 32 timers wait on a board. They are not kept over a restart: make the ones
+you always need in `start(evt)`.
+
+`this` is what a function was called on: `o` in `o.f()`, the module in a module's
+own function, and in an arrow function that of the function around it. A function
+called through a variable has none, and `this.x` there writes an error line.
 
 ## 8. An error does not stop the project
 
