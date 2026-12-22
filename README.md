@@ -21,6 +21,23 @@ It is meant for three jobs:
 Documentation: **[docs.aymon.ca/mini](https://docs.aymon.ca/mini/)** — the same
 pages as [docs/](docs/README.md) here.
 
+## Try it without a board
+
+**[mini.demo.aymon.ca](https://mini.demo.aymon.ca/)** gives you a simulated
+ESP32-S3 kit in the browser, with nothing to install. The runtime, the script
+engine and the shell are AyMONmini's own; only the hardware is simulated.
+
+[![The demo page: the board's shell on the left; on the right the simulated kit with its LED lit, an AHT20 sensor on its wires and sliders for temperature and humidity](media/demo.jpg)](https://mini.demo.aymon.ca/)
+
+- **LED and button.** Press the button and the LED blinks at the next speed.
+- **Temperature sensor.** Warm an AHT20 on the I2C bus and watch the LED light
+  above 30 °C, or cut the sensor off and see the error in the log.
+- **The shell and the program.** Type any [shell command](docs/03_shell.md) or
+  line of script, change `main.js` and run it again.
+
+The board is yours alone for ten minutes and is gone when you close the page.
+It has no network, so the Wi-Fi, MQTT and Modbus examples need a real kit.
+
 ## Start in fifteen minutes
 
 1. Open the **[installer page](https://docs.aymon.ca/mini/install/)** in
