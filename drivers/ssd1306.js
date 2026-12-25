@@ -104,13 +104,13 @@ function text(d, x, y, s)
 	if (y < 0 || y >= d.h) return x;
 	var m = ~(255 << y);                                      // the 8 rows the text covers
 	for (var i = 0; i < s.length; i++) {
-		var c = s.charCodeAt(i);                                // not s[i]: that is a byte, and byte arithmetic wraps at 256
+		var c = s.charCodeAt(i);                                // not s[i]: a character, not its number (from 4.4.6.912)
 		if (c < 32 || c > 126) c = 63;                          // '?'
 		var f = (c - 32) * 10;
 		for (var k = 0; k < 6; k++) {
 			var col = x + k;
 			if (col < 0 || col > 127) continue;
-			var g = k < 5 ? 0 + hv(FONT[f + 2 * k]) * 16 + hv(FONT[f + 2 * k + 1]) : 0;   // 64 bits: g << y
+			var g = k < 5 ? 0 + hv(FONT.charCodeAt(f + 2 * k)) * 16 + hv(FONT.charCodeAt(f + 2 * k + 1)) : 0;   // 64 bits: g << y
 			d.fb[col] = (d.fb[col] & m) | (g << y);
 		}
 		x = x + 6;
