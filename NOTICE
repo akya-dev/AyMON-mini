@@ -28,16 +28,16 @@ unmodified.
 
   The runtime, AyDATA (values, objects, the XML document), the script
   engine and its libraries (String, Object, Math, Array, JSON), the function
-  blocks, the shell, start-up and safe mode, the hardware services (GPIO,
-  I2C, SPI, UART, ADC, PWM, the board map), the W5500 and network services
-  and the application itself.
+  blocks, the shell, the web page and its server, start-up and safe mode,
+  the hardware services (GPIO, I2C, SPI, UART, ADC, PWM, the board map),
+  the W5500 and network services and the application itself.
   Copyright (c) 2026 Senol Ercetin, exclusively licensed to AKYA Canada Inc.
   Proprietary. Distributed under /LICENSE Part A only -- AyDATA included:
   its source is published elsewhere under the Business Source License 1.1,
   but the copy in the images is distributed under Part A, not under that
   licence.
   Archives: libaydata.a, libscr.a, librt.a, librtscr.a, libfnc.a,
-  libmini*.a (minihw, minishell, miniboot, ...), libmain.a. libw5500.a and
+  libmini*.a (minihw, minishell, miniweb, minitls, ...), libmain.a. libw5500.a and
   libnetsvc.a hold AyMON code too; their third-party origins are under
   [wiznet-iolibrary] and [netsvc].
   (The bootloader's own libmain.a is ESP-IDF's: see [esp-idf].)
@@ -134,10 +134,24 @@ unmodified.
   (licenses/Apache-2.0.txt).
   ESP-IDF's port (the hardware AES / SHA / big-number drivers, the PSA
   start-up and memory functions): Espressif, Apache-2.0 ([esp-idf]).
-  An image without Wi-Fi links a few hundred bytes of it; with Wi-Fi the
-  station's cryptography adds about 80 KB.
+  The images use it for Wi-Fi's cryptography, for the web page's https and
+  for MQTT over TLS.
   Archives: libmbedtls.a, libtfpsacrypto.a (and libmbedx509.a,
   libmbedcrypto.a, libeverest.a, libp256m.a where an image links them).
+
+
+## Root certificates [ca-roots]
+
+  The names and public keys of 38 certificate authorities, which a TLS
+  connection of the board checks a server's certificate against. ESP-IDF
+  6.1.1's certificate bundle, its list of common authorities
+  (cmn_crt_authorities.csv), taken from Mozilla's root certificates
+  (certdata.txt of 2026-02-11, converted by curl's mk-ca-bundle).
+  Mozilla Public License 2.0 (licenses/MPL-2.0.txt).
+  The source form:
+  https://github.com/espressif/esp-idf/blob/v6.1.1/components/mbedtls/esp_crt_bundle/cacrt_all.pem
+  and https://curl.se/docs/caextract.html
+  Archive: none of its own; the data is part of libmbedtls.a.
 
 
 ## TLSF [tlsf]
@@ -242,7 +256,8 @@ unmodified.
   AKYA USES IT UNDER THE ECLIPSE DISTRIBUTION LICENSE 1.0
   (licenses/EDL-1.0.txt).
 
-  Archive: libnetsvc.a.
+  Archive: libnetsvc.a (its other files -- the board's .local name and the
+  access point's answers to a phone -- are AyMON code: [aymon]).
 
 
 ## ESP Web Tools [esp-web-tools]

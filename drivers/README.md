@@ -123,7 +123,7 @@ Each header carries two lines:
 
 ```
 // Status:  tested-on-model
-// Tested:  2026-12-15, AyMONmini 4.4.6 (build 905), chip model in AyMONmini's PC simulator
+// Tested:  2026-12-25, AyMONmini 4.4.6.953, chip model in AyMONmini's PC simulator
 ```
 
 `tested-on-chip` = run against the real chip on the kit named;

@@ -48,7 +48,7 @@ In `main.xml`, the `<con id="CN_FLEET">` line:
 | `con_port` | 1887 (PRJEDU_rtus' broker) |
 | `pro_pwd` | the password from the centre's `log/rtu_logins.txt`. It goes onto the board only: never into a repository |
 | `pro_pfx`, `pro_mqtt_nid`, `pro_mqtt_rid`, `pro_usr` | `PUMPS`, `ST1`, `R04`, `rtu.PUMPS.ST1.R04`: as they are |
-| `rtu_hw` | the identity the board announces (`pump-rtu-mini`) |
+| `rtu_hw` | the kind of RTU the board says it is (`pump-rtu-mini`): the centre chooses its profile by it |
 
 The board needs a network first: Wi-Fi saved on it, or a W5500 ([06_w5500](../06_w5500/)).
 
@@ -58,13 +58,14 @@ On the centre (`python shell.py`, PRJEDU_rtus' shell):
 
 ```
 PUMPS/HUB> fleet list CN_MQ
-[.., {"key":"ST1/$R04","document":"PUMPS/ST1","id":"R04","state":"unknown","dsc":"3fd6a8ab4e214d94", ..}]
+[.., {"key":"ST1/$R04","document":"PUMPS/ST1","id":"R04","state":"unknown", ..,"dsc":"4cb07c082358c473", ..}]
 PUMPS/HUB> fleet adopt CN_MQ ST1/$R04
-{"ok":1,"key":"ST1/$R04","doc":"PUMPS/ST1","id":"R04","elements":5,"dropped":0, ..,"saved":1}
+{"ok":1,"key":"ST1/$R04","doc":"PUMPS/ST1","id":"R04","elements":5,"dropped":2, ..,"profile":"PUMP","saved":1}
 ```
 
 `<dev id="R04">` is now in `PUMPS/ST1` with `R04/AI1`, `R04/DI0` and `R04/DO0`, each with the class its `rtu_cls`
-names (`cls_AI`, `cls_DI`, `cls_DO`, PRJEDU_rtus' own), and saved into the station's file. The centre's page
+names (`cls_AI`, `cls_DI`, `cls_DO`, PRJEDU_rtus' own), and saved into the station's file. (`dropped` counts the
+attributes of the board's description that the centre does not write into its own document.) The centre's page
 (http://127.0.0.1:8126/) shows it. Its values arrive within seconds; the centre switches the LED with
 
 ```
@@ -73,10 +74,10 @@ PUMPS/HUB> evt.SetValue("doc('PUMPS/ST1')/id('R04/DO0')/@pro", 1)
 
 and the board logs `rtu: DO0 = 1`; the value the board applied comes back to the centre's `R04/DO0`.
 
-**Profiles.** PRJEDU_rtus' profile `PUMP` (alarm limits, ranges) is chosen by the identity inside an RTU's
-description. AyMONmini 4.4.6 sends its identity (`@rtu_hw` = `pump-rtu-mini`, it lands on the centre's
-`<dev>`) but not inside the description, so the centre adopts the board without a profile: the points take the
-classes their `rtu_cls` name, and `val_unit` / `val_min` / `val_max` from `main.xml`.
+**Profiles.** A profile of the centre says which classes the points of one kind of RTU take. The board names its
+kind in its description, with the connection's `rtu_hw` (`pump-rtu-mini`), so the centre chooses PRJEDU_rtus'
+profile `PUMP` (`rtu_hw="pump-rtu*"`) by itself. A board with 4.4.6.911 did not name it, and its points took the
+classes their `rtu_cls` name.
 
 ## What a point needs
 

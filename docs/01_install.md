@@ -84,13 +84,13 @@ sha256sum -c SHA256SUMS --ignore-missing
 On Windows (compare the result with the line in `SHA256SUMS`):
 
 ```
-certutil -hashfile aymonmini-4.4.6.905-esp32s3-16mb-opi.bin SHA256
+certutil -hashfile aymonmini-4.4.6.953-esp32s3-16mb-opi.bin SHA256
 ```
 
 Write the whole image at address 0x0:
 
 ```
-esptool --chip esp32s3 --port COM5 write-flash 0x0 aymonmini-4.4.6.905-esp32s3-16mb-opi.bin
+esptool --chip esp32s3 --port COM5 write-flash 0x0 aymonmini-4.4.6.953-esp32s3-16mb-opi.bin
 ```
 
 Use `--chip esp32s2` for the S2 image; on Linux the port is `/dev/ttyACM0` or
@@ -102,10 +102,11 @@ Then press RESET, or unplug and plug in the board.
 ## Updating
 
 A new release's **application** file (`-app.bin`) replaces the firmware and
-leaves everything else as it is: your files and the saved Wi-Fi network.
+leaves everything else as it is: your files, the saved Wi-Fi network and the
+web page's password.
 
 ```
-esptool --chip esp32s3 --port COM5 write-flash 0x10000 aymonmini-4.4.6.910-esp32s3-16mb-opi-app.bin
+esptool --chip esp32s3 --port COM5 write-flash 0x10000 aymonmini-4.4.6.953-esp32s3-16mb-opi-app.bin
 ```
 
 The address is 0x10000 for every image. Use the application file of the
@@ -113,10 +114,16 @@ The address is 0x10000 for every image. Use the application file of the
 
 Writing the **whole** image again also keeps your files — the file system lies
 after the application, outside what the image writes — but it overwrites the
-small area where the board keeps its settings, so the saved Wi-Fi network is
-forgotten. **Erasing** the board (`esptool erase-flash`, or an "erase" option on
+small area where the board keeps its settings, so the saved Wi-Fi network, the
+web page's password and its certificate are forgotten. **Erasing** the board (`esptool erase-flash`, or an "erase" option on
 the installer page) removes the files too; copy them to your computer first
 (`tools/mini_fs.py get`, see [Files](04_files.md)).
+
+**From 4.4.6.911 to 4.4.6.953** the flash is divided the same way, so the application
+file is enough. The script language changed between the two: `7 / 2` is 3.5 now, a
+function no longer sees the variables of the function that called it, and more. Read
+[Coming from 4.4.6.911](07_language.md#coming-from-446911) before you update a board
+whose project matters, and look at its log once afterwards.
 
 ## The first start
 
@@ -125,7 +132,7 @@ few seconds. It writes a `README.txt` into it, finds no project and runs an
 empty document. The console shows lines like these:
 
 ```
-AyMONmini 4.4.6.905 esp32s3-16mb-opi: the runtime + AyMON's script engine, the project from LittleFS (/fs), the shell on the console
+AyMONmini 4.4.6.953 esp32s3-16mb-opi: the runtime + AyMON's script engine, the project from LittleFS (/fs), the shell on the console
 CON the shell on UART0 and on the chip's USB (USB-Serial-JTAG) at once
 BOOT reset by power-on, 0 crash(es) in a row (safe mode at 3), the BOOT key and Ctrl-C read for 1000 ms
 PSRAM 8192 KB in the heap

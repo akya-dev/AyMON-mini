@@ -11,8 +11,9 @@ it at every start, and again at `start` on the console.
 | `lib/*.js` | drivers and other modules (any folder works; `lib/` is the habit) |
 
 A project is a small AyMON project: the same XML, the same script language,
-the same functions in chains. What the board does not have (web pages, SQL,
-history, clustering ..) is refused at load with a line that names the element.
+the same functions in chains. What the board does not have (web pages of the
+project's own, SQL, history, clustering ..) is refused at load with a line that
+names the element.
 
 ## The smallest project: `main.js` alone
 
@@ -35,8 +36,18 @@ function start(evt)
 `init(evt)` runs first, while nothing is open yet; `start(evt)` runs when
 everything is up. Both are optional.
 
-A `main.js` alone has no timers: it runs once. For anything that repeats, the
-project needs a `main.xml`.
+A `main.js` alone repeats something with `setInterval`:
+
+```js
+var on = 0;
+function start(evt)
+{
+	setInterval(() => { on = on ? 0 : 1; evt.Log(4, "on = " + on); }, 1000);
+}
+```
+
+Timers that follow the clock, points with their chains and connections need a
+`main.xml`.
 
 ## `main.xml`
 
@@ -90,10 +101,42 @@ A timer is an element below `<data>` with `evt_cfg`:
 | `evt_cfg="0x0002"` | periodic. `0x4002` also fires once right at the start |
 | `evt_per` | the period, in **seconds**; `0.05` is 50 ms |
 | `evt_dly` | an offset added to each firing, in seconds |
+| `evt_syn` | `0`: the periods are counted from the start. Above `0`: they follow the clock (below) |
 | `evt_fnc` | what runs at each firing: a chain such as `[main.read]` |
 | `xdb_fnc="[XDB.evt]"`, `sta_fnc="[EVT.sta]"` | make the element a timer and let `sta` switch it on and off |
 
 Without `0x4000` the first firing comes one period after the start.
+
+**A time of day.** With `evt_syn` above `0` the firings are tied to the clock's
+boundaries of that many seconds, in local time, and `evt_dly` is the place after the
+boundary. Every day at 12:00:
+
+```xml
+<var id="T_NOON" xdb_fnc="[XDB.evt]" sta="0x0303" sta_typ="0x142" sta_fnc="[EVT.sta]"
+     evt="" evt_typ="0x1201" evt_cfg="0x0002" evt_per="86400" evt_syn="86400" evt_dly="43200"
+     evt_fnc="[main.noon]"/>
+```
+
+`evt_per="3600" evt_syn="3600"` runs on every full hour. A board has no clock of its
+own that survives a power cut: it asks the network for the time
+([Network](08_network_mqtt.md)). Until it knows the time such a timer waits, and the
+log says so.
+
+Local time is the root's `xdb_tz`, for example
+`<xdb id="DEMO" xdb_tz="CET-1CEST,M3.5.0,M10.5.0/3" ..>`. A board takes `UTC`, a fixed
+offset (`+03:00`) or a POSIX rule like the one above, which carries the summer time;
+it has no table of city names (`Europe/Paris`). Without `xdb_tz` the time is UTC.
+
+A one-off or a short repetition inside a script needs no element: `setTimeout` and
+`setInterval` ([The language](07_language.md#7-what-a-function-sees)).
+
+**How exact a timer is.** The board does one thing after another. A timer that is due
+while something else runs waits for it, and a firing that was missed is left out, not
+made up. Each firing of even a short function takes 2 to 6 ms (measured on an ESP32-S3),
+so do not count on a period under about 10 ms. Printing a log line holds the board for
+about 1 ms per 10 characters (115200 baud): ten long lines in a row are a tenth of a
+second.
+
 AyMON's guide [Timers and events](https://docs.aymon.ca/docs/02_Timers_and_Events/)
 describes timers in full; what it says holds on the board, except that the
 board has no `<thr>` threads (`evt_thr` is refused).
@@ -149,27 +192,126 @@ A value can carry its own chain, run at every write:
 
 A value written to `TEMP_F` is multiplied by 1.8, gets 32 added and is rounded
 to a tenth. The `0x1000` in `val_typ` makes the chain run; `0x0308` is a 64-bit
-float. The board has AyMON's chain functions — `ATR.*` (scale, limit, round,
-curve ..), `IF.*`, `TMR.*` (on and off delays, pulses), `ALM.*` (alarm levels),
-`EVT.*` — and any script function. AyMON's reference describes them:
-[Attribute and element functions](https://docs.aymon.ca/docs/reference/04_Attribute_and_Element_Functions/),
+float. The board has AyMON's chain functions:
+
+| | |
+|---|---|
+| `ATR.*`, `VAL.*` | scale, limit, round, a curve, count, copy to another attribute |
+| `IF.*` | go on with the chain only when a condition holds |
+| `TMR.*` | on delay, off delay, pulse, blink |
+| `ALM.*`, `STA.*` | alarm levels and what they do to `sta` |
+| `CALC.*` | a value computed from other points: sum, average, minimum, maximum, product, logic |
+| `FILTER.*` | low-pass, moving average, median |
+| `CTRL.*` | a PID or an on / off controller |
+| `XDB.*` | read or write an address elsewhere in the project |
+| `EVT.*` | timers |
+
+and any function of your script. `TMR.*`, `CALC.*`, `ATR.crv` / `ATR.bar`, `FILTER.*` and `CTRL.*` have
+their own page with examples, [11 Function blocks](11_function_blocks.md). AyMON's documentation describes
+the others: [Attribute and element functions](https://docs.aymon.ca/docs/reference/04_Attribute_and_Element_Functions/),
 [The element tree](https://docs.aymon.ca/docs/01_The_Element_Tree/).
 
 ### Connections
 
-`<con>`, `<dev>`, `<bi>` and `<io>` elements make the board a Modbus TCP slave
-or an MQTT client, as on AyMON; [Network and MQTT](08_network_mqtt.md) shows
-them. An I2C chip that is only a list of registers can also be read without
-script, as `[CON.i2c,PRO.reg]`.
+A `<con>` element opens a line to something outside the project; `<dev>`, `<bi>` and
+`<io>` are the points on it, as on AyMON. A board has these:
+
+| `xdb_fnc` | |
+|---|---|
+| `[CON.tcp,PRO.modbus]`, `[CON.ser,PRO.modbus]` | the board is a Modbus slave, over the network or a serial line ([Network and MQTT](08_network_mqtt.md)) |
+| `[CON.tcp,PRO.mqtt]`, `[CON.tls,PRO.mqtt]` | the board is an RTU of an AyMON fleet, without or with TLS (the same page) |
+| `[CON.gpio,PRO.gpio]` | the chip's pins as points |
+| `[CON.i2c,PRO.reg]` | an I2C chip that is a list of registers, read without script |
+| `[CON.i2c,PRO.raw]`, `[CON.spi,PRO.raw]` | any other I2C or SPI chip: a function of your script talks to it, the points take the answer |
+
+A script can use the same pins and buses without any of this
+([Hardware from script](#hardware-from-script)). What the elements add: a point has a
+state (`sta` says that the chip does not answer), chains, and a place in a Modbus
+block or in an AyMON centre.
+
+**Pins as points.** A button to ground on GPIO7 switches a relay on GPIO15:
+
+```xml
+<con id="CN_PIN" xdb_fnc="[CON.gpio,PRO.gpio]" con_host="auto" con_mod="CLIENT" pro_role="MASTER" con_ses="0"
+     con_rct="5" sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]"/>
+<dev id="PIN" pro_con="CN_PIN" sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]">
+	<bi id="B_KEY" xdb_fnc="[XDB.evt]" pro_fni="evt" pro="" pro_typ="0x0401"
+	    evt="0" evt_typ="0x5204" evt_cfg="0x0002" evt_per="1" evt_fnc="[PRO.pol]"
+	    sta="0x0302" sta_typ="0x1142" sta_fnc="[EVT.sta,PRO.sta]">
+		<io id="DOOR" pro_adr="7" pro_gpio_bias="up" pro_gpio_inv="1" pro_gpio_deb="20" pro="0" pro_typ="0x1104"
+		    pro_fnc="[VAL.put]" val="0" val_typ="0x1104" val_fnc="[main.on_door]" sta="0x0302" sta_typ="0x1142"/>
+	</bi>
+	<io id="RELAY" pro_fno="out" pro_adr="15" pro_safe="0" pro="0" pro_typ="0x1104"
+	    pro_fnc="[PRO.out]" sta="0x0302" sta_typ="0x1142"/>
+</dev>
+```
+
+```js
+function on_door(evt)
+{
+	evt.flg = evt.flg & (0xFFFFFFFF ^ EVT.FLG_PRO_MSK);     // a command now, no longer the pin's own value
+	evt.SetValue("id('RELAY')/@pro", evt.valn);
+}
+```
+
+`pro_fni="evt"` takes every edge from an interrupt, `pro_fni="in"` reads the block's
+pins at each `evt_per`. `pro_gpio_deb` is the debounce in ms, `pro_gpio_inv="1"` makes
+a low pin read 1, `pro_safe` is the level at a controlled stop.
+
+The first line of `on_door` matters. An event that began with a value **from** a pin (or
+a chip, or a Modbus master) keeps that mark in everything its functions write, and
+`PRO.out` sends nothing that came in: it would send a device its own answer back. A
+function that turns an input into a command for an output says so by clearing the mark.
+A timer's function has none, and needs no such line.
+
+**A chip through a driver.** `pro_onpol` names the function the block calls every
+`evt_per`; `exc` is the bus and `exc.unit` the chip's address, so the files in
+[drivers/](../drivers/README.md) work as they are. Here a BME280:
+
+```xml
+<con id="CN_I2C" xdb_fnc="[CON.i2c,PRO.raw]" con_host="sda=8,scl=9" con_mod="CLIENT" pro_role="MASTER"
+     con_ses="0" con_rct="5" pro_tmo="0.5" pro_try="1" sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]"/>
+<dev id="AIR" pro_con="CN_I2C" pro_adr="0x76" sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]">
+	<bi id="B_AIR" xdb_fnc="[XDB.evt]" pro_onpol="main.pol_air(evt, exc);" pro="" pro_typ="0xD418" pro_fnc="[PRO.inp]"
+	    evt="0" evt_typ="0x5204" evt_cfg="0x0002" evt_per="1" evt_fnc="[PRO.pol]"
+	    sta="0x0302" sta_typ="0x1142" sta_fnc="[EVT.sta,PRO.sta]">
+		<io id="TEMP" pro_adr="0" pro="0" pro_typ="0x1308" sta="0x0302" sta_typ="0x1142"/>
+		<io id="HUM" pro_adr="2" pro="0" pro_typ="0x1308" sta="0x0302" sta_typ="0x1142"/>
+	</bi>
+</dev>
+```
+
+```js
+var v = {};
+var ready = 0;
+function pol_air(evt, exc)
+{
+	if (!ready) ready = bme.begin(exc, exc.unit, v);
+	if (ready && bme.read(exc, exc.unit, v)) exc.result([v.t, v.p, v.h]);
+}
+```
+
+`exc.result([..])` is the block's value and an `<io>`'s `pro_adr` its place in that
+list. When the chip does not answer, the log says why and the states show it: the
+block and its points read `0x0302` (waiting), the device `0x034A` (waiting, with an
+alarm). They go back to `0x0303` by themselves when it answers again.
+
+`con_host` holds the bus' pins: `sda=8,scl=9[,hz=100000]` for I2C,
+`sclk=36,mosi=35[,miso=37]` for SPI, where a `<dev>`'s `pro_adr` is the chip select's
+pin. AyMON's guide [Pins and buses](https://docs.aymon.ca/docs/09_Pins_and_Buses/) has
+the rest of the fields; a board leaves out counters, encoders, PWM and servos there
+(`PWM.open` does those from a script).
 
 ### What the board refuses
 
 At load, with one line per element:
 
 - an element other than `<xdb>`, `<config>`, `<data>`, `<script>`, `<var>`,
-  `<tvar>`, `<tio>`, `<con>`, `<dev>`, `<bi>` and `<io>`;
+  `<tvar>`, `<tio>`, `<con>`, `<dev>`, `<bi>`, `<io>`, and a `<list>` with its
+  `<item>` lines under `<config>` (the table `ATR.map` reads);
 - a function in a chain that the board does not have;
-- `xdb_acl`, `xdb_wri`, `xdb_dur`, `alm_adr`, `evt_thr`.
+- a connection that is not in the table above, or a setting of it the chip cannot do;
+- `his_*` (history), `xdb_acl`, `xdb_wri`, `xdb_dur`, `alm_adr`, `evt_thr`.
 
 `desc` is accepted and not kept (it saves memory).
 

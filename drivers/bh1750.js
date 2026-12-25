@@ -6,13 +6,14 @@
 //   and SCL (most modules carry them). 100 kHz or 400 kHz.
 // Use: a generic driver -- every function takes the bus first and the chip's address second, so the same file serves
 //   - main.js on an AyMONmini board or on AyMON (a Pi):  var b = I2C.open(..); bh.read(b, 0x23, v)
-//   - a PRO.raw hook on AyMON:                         bh.read(exc, exc.unit, v)
+//   - a PRO.raw hook, on a board or on AyMON:             bh.read(exc, exc.unit, v)
 // XML: main.xml loads it as a module, <script id="bh" xdb_fnc="[SCR.prs]" src="%DB%/lib/bh1750.js" language="JScript"/>.
-//   On AyMON a hook can feed a point: <con xdb_fnc="[CON.i2c,PRO.raw]" con_host="/dev/i2c-1"> <dev pro_adr="0x23">
+//   A PRO.raw hook feeds a point by itself: <con xdb_fnc="[CON.i2c,PRO.raw]" con_host="sda=8,scl=9"> on a board
+//   (con_host="/dev/i2c-1" on a Pi) <dev pro_adr="0x23">
 //   <bi pro_onpol="main.bh_pol(evt, exc);" pro_typ="0xD418"> + <io pro_adr="0"> (lux).
 // Source: BH1750FVI datasheet (ROHM, 2011.11 Rev.D): instruction set, measurement times, MTreg, lux = count / 1.2.
 // Status:  tested-on-model
-// Tested:  2026-12-15, AyMONmini 4.4.6 (build 905), chip model in AyMONmini's PC simulator
+// Tested:  2026-12-25, AyMONmini 4.4.6.953, chip model in AyMONmini's PC simulator
 //
 //   bh.begin(b, a, v[, o])  power down, power on, MTreg, the mode -> 1, or 0 (b.err)
 //                           o = {mode: "h" (1 lx) | "h2" (0.5 lx) | "l" (4 lx), default h;
@@ -40,7 +41,7 @@ function begin(b, a, v, o)
 	v.mode = v.once ? c + 0x10 : c;                             // one time H / H2 / L = 0x20 / 0x21 / 0x23
 	v.mt = mt;
 	v.div = (m == "h2" ? 2.4 : 1.2) * mt / 69;                  // counts per lux
-	v.ms = (ms * mt + 68) / 69;
+	v.ms = Math.floor((ms * mt + 68) / 69);
 	v.lux = 0.0;
 	if (b.wr(a, [0x00]) == null) return 0;                      // power down: ends a mode an earlier begin left running
 	if (b.wr(a, [0x01]) == null) return 0;                      // power on

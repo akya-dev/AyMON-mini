@@ -28,7 +28,7 @@ Words are separated by spaces; a word with spaces goes in double quotes
 | `help SCOPE` | one script scope's functions, for example `help I2C`, `help Math` |
 | `ver` | the release and image, the firmware, the document that runs, the file system's use, free memory, the log's state |
 | `history`, `hist` | the lines remembered (16) |
-| `mem` | free memory, the least it has been since the start, the largest free block, and how much the compiled scripts hold |
+| `mem` | free memory, the least it has been since the start, the largest free block, how much the compiled scripts hold, and how much of the free memory the network can use |
 | `board` | the board map `BOARD.load` read: one line per bus or pin (see [A project](05_project.md#the-board-map-boardxml)) |
 | `prof` | a timing aid for the firmware's developers; it answers only with a project made for it |
 
@@ -79,6 +79,7 @@ tool of your own.
 | `stop` | stops the project; an empty document runs, so script lines still work |
 | `start` | opens the project again: `/fs/main.xml`, else `/fs/main.js`. A project that runs is closed and opened again |
 | `reboot` | restarts the board. Ctrl-C on the console in the first second after it = safe mode (a UART console; on the chip's own USB the port comes back too late for it: hold BOOT instead) |
+| `safe` | closes the project as safe mode does, until `start` or a restart |
 
 A project's files are read when it opens. After changing them, `start` runs the
 new version; there is no need to reboot.
@@ -92,9 +93,21 @@ new version; there is no need to reboot.
 | `wifi join SSID [PASSWORD] [save]` | joins a network; with `save` the board keeps it and joins it at every start |
 | `wifi forget` | forgets the saved network |
 | `wifi off` | leaves the network and switches the radio off |
+| `wifi ap PASSWORD`, `wifi ap off` | the board's own access point (WPA2), to pick a network from a phone: see [The web page](10_web_page.md#from-a-phone-the-boards-own-access-point) |
 
-A `wifi join` line is not kept in the history and the password is never
+A line with a password is not kept in the history and the password is never
 printed. See [Network and MQTT](08_network_mqtt.md#wi-fi).
+
+## The web page
+
+| Command | Does |
+|---|---|
+| `web` | whether the board's web page is on, its address, who is signed in, its certificate's fingerprint |
+| `web pass PASSWORD` | sets the page's password (8 characters or more; `"double quotes"` keep spaces) |
+| `web on [PORT]`, `web off` | serves the page, or ends it; kept over a restart |
+| `web tls on`, `web tls off`, `web tls new` | https, plain http, a new key and certificate |
+
+[The web page](10_web_page.md) describes it.
 
 ## Script on the command line
 

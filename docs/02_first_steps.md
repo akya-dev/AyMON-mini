@@ -40,9 +40,9 @@ line. The board then prints its start lines again; nothing is lost.
 
 ```
 MAIN> ver
-AyMONmini 4.4.6.905 esp32s3-16mb-opi
+AyMONmini 4.4.6.953 esp32s3-16mb-opi
 firmware : AyMONmini
-AyDATA   : 4.4.6.900
+AyDATA   : 4.4.6.948
 document : MAIN (no project)
 files    : /fs, 16.0 of 7872.0 KB used
 memory   : 8312.4 KB free, 8290.1 KB at the least
@@ -109,8 +109,25 @@ kept in the shell's history, and the password is never printed.
 | `wifi forget` | forgets the saved network |
 | `wifi off` | leaves the network and switches the radio off |
 
+Without a terminal at hand the network can be picked from a phone:
+[the board's own access point](10_web_page.md#from-a-phone-the-boards-own-access-point).
+
 A project never needs to carry a password: it uses the network the board
 joined. See [Network and MQTT](08_network_mqtt.md).
+
+## The board's web page
+
+Once the board is on a network it can show its files, values and log in a browser. The
+page is off until you give it a password:
+
+```
+MAIN> web pass "a long password"
+MAIN> web on
+MAIN> web
+```
+
+The last line prints its address. [The web page](10_web_page.md) says what it can do and
+why the browser warns the first time.
 
 ## The first example
 
@@ -119,8 +136,8 @@ An example is a few files for the board's file system: `main.js`, often a
 
 1. Take [examples/01_blink](../examples/01_blink/) and the board map of your
    kit from [boards/](../boards/).
-2. Send them to the board: with the **studio** on the installer page, or from a
-   computer with `tools/mini_fs.py`:
+2. Send them to the board: with the **studio** on the installer page, with the
+   board's own web page, or from a computer with `tools/mini_fs.py`:
 
    ```
    python tools/mini_fs.py --port COM5 put examples/01_blink/main.xml

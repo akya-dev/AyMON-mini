@@ -23,13 +23,15 @@ hundred records, `log on 6` prints new ones as they come. The start lines
 |---|---|---|
 | `OPEN no project opened -- an empty document runs` | no `/fs/main.xml` and no `/fs/main.js` | send the files, then `start` |
 | `SAFE mode (crashes in a row)` | the project crashed the board three times | `log 7 100` for the reason; fix or remove the file; `start` |
-| `mini: <x id='..'> refused -- <x> is not in AyMONmini's contract` | an element the board does not have (web, SQL, history ..) | take it out; the rest of the project runs |
-| `.. refused -- xdb_acl is not in AyMONmini's contract` (or `xdb_wri`, `xdb_dur`, `alm_adr`, `evt_thr`) | a field of the full engine | take the field out |
+| `mini: <x id='..'> refused -- <x> is not in AyMONmini's contract` | an element the board does not have (SQL, a web server of the project's own, history ..) | take it out; the rest of the project runs |
+| `.. refused -- xdb_acl is not in AyMONmini's contract` (or `xdb_wri`, `xdb_dur`, `alm_adr`, `evt_thr`, a `his_..` field) | a field of the full engine | take the field out |
 | `Syntax error` with a line, a column and a piece of the code | the script does not compile: a missing `;`, a JavaScript form the language does not have ([The language](07_language.md)) | fix that line. At the top of a module the whole module is lost: every call into it answers `object.function not found` |
 | `Code error` with a line | an error while running, outside a `try` | the line says what; the script went on after it |
-| A value is always a whole number | an image built before 4.4.6.912: the left operand of a division was an integer; or the attribute it is stored in has an integer type | `0.0 + c` on the left for an old image; a `0x0308` attribute for a fraction ([The language](07_language.md#1-numbers-are-64-bit-integers-or-doubles)) |
-| A WARN line ending in `(doc/88)` | a place where the 912 or 915 number rule gives another answer than before | check the line; `Math.floor(a / b)` where a whole number was meant, `d ? x / d : 0` where a divisor can be 0 ([The language](07_language.md#1-numbers-are-64-bit-integers-or-doubles)) |
-| `.. value refused -- Infinity is no integer (a division by zero?)` (or `NaN`, `-Infinity`) | from 4.4.6.915: a script wrote the result of a division by zero into an attribute with an integer type; it keeps its value | `d ? x / d : 0` ([The language](07_language.md#1-numbers-are-64-bit-integers-or-doubles)) |
+| A value is always a whole number | the attribute it is stored in has an integer type; or the image is 4.4.6.911, where the left operand of a division decided | a `0x0308` attribute for a fraction ([The language](07_language.md#1-numbers-are-64-bit-integers-or-doubles)) |
+| A warning with `(doc/88)` in it: `.. before 4.4.6.912 it gave ..` | a place where a rule for numbers, comparisons or `s[i]` that changed after 4.4.6.911 gives another answer than before | check the line; `Math.floor(a / b)` where a whole number was meant, `d ? x / d : 0` where a divisor can be 0 ([Coming from 4.4.6.911](07_language.md#coming-from-446911)) |
+| An error with `(doc/92)` in it: `.. is a variable of f(), which called this function ..` | a function uses a variable of the function that called it; the engine no longer looks there | pass the value as an argument; or it is a forgotten `var` ([What a function sees](07_language.md#7-what-a-function-sees)) |
+| `.. evt: this event has ended ..` | an `evt` kept in a variable and used later | keep its values instead (`evt.id`, `evt.val`) |
+| `.. value refused -- Infinity is no integer (a division by zero?)` (or `NaN`, `-Infinity`) | a script wrote the result of a division by zero into an attribute with an integer type; it keeps its value | `d ? x / d : 0` ([The language](07_language.md#1-numbers-are-64-bit-integers-or-doubles)) |
 | A `val_fnc` chain never runs | the type has no `0x1000` | `val_typ="0x1308"`, not `0x0308` |
 | A timer never fires | `evt_cfg` missing, or the element is not below `<data>`, or its `sta` is not `0x0303` | copy the timer from [A project](05_project.md#timers) |
 | The project starts, but `init` hangs everything | `init` waits for something | `init` only sets things up; waiting work goes into a timer's function |
@@ -52,12 +54,22 @@ hundred records, `log on 6` prints new ones as they come. The start lines
 | Symptom | Cause | What to do |
 |---|---|---|
 | Wi-Fi does not connect: `wifi` shows no address | the network's name or password, or the network is out of range, or it is 5 GHz | the ESP32-S2 and S3 use **2.4 GHz** only; check name and password (`wifi scan` lists what the board sees) |
-| The board forgot its Wi-Fi network | the whole image was written again, which overwrites the settings area | `wifi join .. save` again; an update with the `-app.bin` file keeps it |
+| The board forgot its Wi-Fi network, or its web page is off | the whole image was written again, which overwrites the settings area | `wifi join .. save` again, `web pass ..` and `web on`; an update with the `-app.bin` file keeps them |
 | A host name in `con_host` is not found | the W5500 opened without `dns`, or a name the network does not know (the log line says which) | `dns: "<router>"` in `NET.eth` (or the `<eth>` line), or an IP address |
 | `wifi join` says "one network at a time" | `main.js` opened the W5500 (`NET.eth`) | Wi-Fi works when `main.js` does not open the W5500 |
 | Wi-Fi does not join on an ESP32-S2 | the network accepts WPA3 only | let the access point accept WPA2 too (WPA2/WPA3 mixed); the S2 image joins by WPA2 |
-| A Modbus master gets no answer | not the same network; a firewall; the board's `con_ses` masters are all connected | ping the board's address (`wifi` or `NET.eth()` shows it); raise `con_ses` |
-| `MQTT.publish` answers `false` | no room now: the 2 KB send buffer, or the QoS 1 messages waiting (4 KB, 16 messages) while the broker is away; or `qos` above 2 | publish less often or smaller; a connection that is down answers `true` (QoS 1 kept, QoS 0 lost) and the log says why it is down (address, port, login) |
+| `NET no link on the W5500 5 s after NET.eth ..` | no cable, or the switch at its other end is off | the cable; the module's own LEDs |
+| A Modbus master gets no answer over the network | not the same network; a firewall; the board's `con_ses` masters are all connected | ping the board's address (`wifi` or `NET.eth()` shows it); raise `con_ses` |
+| A Modbus master gets no answer over RS-485 | A and B swapped; another speed or parity (`con_par` is even unless you write `N` or `O`); no `de` pin for a transceiver that needs one; a unit id no `<dev>` has | the master's settings against the `<con>`'s; try the two wires the other way round |
+| `CON.tls.connect: .. the server's certificate is not trusted: its issuer '..' is neither in con_ssl_cacert nor a built-in root` | the broker's own CA is not on the board | put the CA's PEM file on the board and name it in `con_ssl_cacert` |
+| `.. the server's certificate is for another name (..)` | `con_host` is not a name in the broker's certificate | write the name the certificate has; for an address, the certificate must carry it |
+| `.. the server's certificate has expired`, `.. is not valid yet` | the broker's certificate, or the board's clock (`Time.now()`) | a new certificate; let the board reach a time server |
+| `.. the server did not answer the TLS handshake within 15 s (is it a TLS port?)` | `con_port` is the broker's plain port | the TLS port, usually 8883 |
+| `.. not enough memory for TLS: N bytes free ..` | a handshake needs 65 KB of free heap (75 KB with a certificate of the board's own) | an ESP32-S3; on an ESP32-S2 without PSRAM the broker's plain port |
+| The browser warns about the web page's certificate | the board made it itself, so no authority vouches for it | compare the fingerprint with the one `web` prints, once ([The web page](10_web_page.md#https-and-the-boards-certificate)) |
+| The web page does not open | it is off (`web` says so); the address without `https://`; not the same network | `web` on the console prints its address |
+| The web page is slow to open or drops, the log says a connection was not taken | too little free memory: about 26 KB for each https connection | `web tls off` (plain http, 17 KB) on a network of your own; `safe` on the console closes the project meanwhile |
+| `MQTT.publish` answers `false` | no room now: the 2 KB send buffer, or the QoS 1 messages waiting (4 KB, 16 messages) while the broker is away; a connection that was never opened (its `sta`, its fields: the log says why); or `qos` above 2 | publish less often or smaller; a connection that is down answers `true` (QoS 1 kept while there is room, QoS 0 lost) and the log says why it is down (address, port, login) |
 | The fleet centre does not see the RTU | the station's name, the RTU's login, or the centre's device limit (a FREE centre serves eight) | the board's log, then the centre's (`FLEET.list`, `MQTT.unknown`) |
 
 ## Memory

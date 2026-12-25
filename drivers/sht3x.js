@@ -6,14 +6,15 @@
 //   (most modules carry them). nRESET and ALERT may stay open. 100 kHz or 400 kHz (up to 1 MHz).
 // Use: a generic driver -- every function takes the bus first and the chip's address second, so the same file serves
 //   - main.js on an AyMONmini board or on AyMON (a Pi):  var b = I2C.open(..); sht.read(b, 0x44, v)
-//   - a PRO.raw hook on AyMON:                         sht.read(exc, exc.unit, v)
+//   - a PRO.raw hook, on a board or on AyMON:             sht.read(exc, exc.unit, v)
 // XML: main.xml loads it as a module, <script id="sht" xdb_fnc="[SCR.prs]" src="%DB%/lib/sht3x.js" language="JScript"/>.
-//   On AyMON a hook can feed points: <con xdb_fnc="[CON.i2c,PRO.raw]" con_host="/dev/i2c-1"> <dev pro_adr="0x44">
+//   A PRO.raw hook feeds points by itself: <con xdb_fnc="[CON.i2c,PRO.raw]" con_host="sda=8,scl=9"> on a board
+//   (con_host="/dev/i2c-1" on a Pi) <dev pro_adr="0x44">
 //   <bi pro_onpol="main.sht_pol(evt, exc);" pro_typ="0xD418"> + <io pro_adr="0"> (t) <io pro_adr="1"> (h).
 // Source: SHT3x-DIS datasheet (Sensirion, version 7, 2022): single shot without clock stretching (0x2400 / 0x240B /
 //   0x2416), soft reset 0x30A2, status 0xF32D, the conversion, CRC-8 0x31 start 0xFF.
 // Status:  tested-on-model
-// Tested:  2026-12-15, AyMONmini 4.4.6 (build 905), chip model in AyMONmini's PC simulator
+// Tested:  2026-12-25, AyMONmini 4.4.6.953, chip model in AyMONmini's PC simulator
 //
 //   sht.begin(b, a, v[, o])  soft reset, reads the status word (CRC checked) -> 1, or 0 (b.err)
 //                            o = {rep: "high" | "medium" | "low" (high)}: the repeatability (and the time) of a reading

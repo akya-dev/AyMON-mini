@@ -12,7 +12,7 @@
 //   addressing (0x20 0x00, 0x21, 0x22), the charge pump (0x8D 0x14, application note); the 5x7 font is the common
 //   public one (column bytes, bit 0 at the top).
 // Status:  tested-on-model
-// Tested:  2026-12-15, AyMONmini 4.4.6 (build 905), chip model in AyMONmini's PC simulator
+// Tested:  2026-12-25, AyMONmini 4.4.6.953, chip model in AyMONmini's PC simulator
 //
 //   oled.begin(b, a, d[, o])  the init sequence, a cleared screen -> 1, or 0 (b.err); o = {h: 64 | 32 (64)}
 //   oled.clear(d)             every pixel off (in d; the screen changes at flush)

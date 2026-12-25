@@ -6,14 +6,15 @@
 //   pull-ups 4.7..10 kOhm on SDA and SCL (most modules carry them). 100 kHz or 400 kHz.
 // Use: a generic driver -- every function takes the bus first and the chip's address second, so the same file serves
 //   - main.js on an AyMONmini board or on AyMON (a Pi):  var b = I2C.open(..); bme.read(b, 0x76, v)
-//   - a PRO.raw hook on AyMON:                         bme.read(exc, exc.unit, v)
+//   - a PRO.raw hook, on a board or on AyMON:             bme.read(exc, exc.unit, v)
 // XML: main.xml loads it as a module, <script id="bme" xdb_fnc="[SCR.prs]" src="%DB%/lib/bme280.js" language="JScript"/>.
-//   On AyMON a hook can feed points: <con xdb_fnc="[CON.i2c,PRO.raw]" con_host="/dev/i2c-1"> <dev pro_adr="0x76">
+//   A PRO.raw hook feeds points by itself: <con xdb_fnc="[CON.i2c,PRO.raw]" con_host="sda=8,scl=9"> on a board
+//   (con_host="/dev/i2c-1" on a Pi) <dev pro_adr="0x76">
 //   <bi pro_onpol="main.bme_pol(evt, exc);" pro_typ="0xD418"> + <io pro_adr="0"> (t) <io pro_adr="1"> (p) <io pro_adr="2"> (h).
 // Source: BME280 datasheet (Bosch, BST-BME280-DS002): registers, forced mode, the trimming parameters and Bosch's
 //   integer compensation (section 4.2.3 and 8.2: 32-bit temperature and humidity, 64-bit pressure).
 // Status:  tested-on-model
-// Tested:  2026-12-15, AyMONmini 4.4.6 (build 905), chip model in AyMONmini's PC simulator
+// Tested:  2026-12-25, AyMONmini 4.4.6.953, chip model in AyMONmini's PC simulator
 //
 //   bme.begin(b, a, v[, o])  chip id 0x60, soft reset, the trimming parameters into v -> 1, or 0 (b.err)
 //                            o = {os: 1 | 2 | 4 | 8 | 16 (1)}: the oversampling of all three values
@@ -123,7 +124,7 @@ function read(b, a, v, ms)
 	var p = 0;
 	if (p1 != 0) {
 		p = 1048576 - ap;
-		p = (((p << 31) - p2) * 3125) / p1;
+		p = Math.floor((((p << 31) - p2) * 3125) / p1);
 		var p3 = (v.P9 * (p >> 13) * (p >> 13)) >> 25;
 		var p4 = (v.P8 * p) >> 19;
 		p = ((p + p3 + p4) >> 8) + (v.P7 << 4);

@@ -36,6 +36,12 @@ lists the board's files, opens one in an editor, sends a file from the
 computer, and has buttons for `start` and `reboot` beside the console. Nothing
 is installed on the computer; it needs Chrome or Edge, as the installer does.
 
+## Over the network: the board's web page
+
+The [board's own web page](10_web_page.md) has the same without a cable: it opens
+and edits a file, uploads, downloads, renames and deletes, from a computer or a phone.
+It is off until you set a password on the console.
+
 ## Sending files from a computer: `mini_fs.py`
 
 [`tools/mini_fs.py`](../tools/) does the same from a command line. It needs
@@ -111,6 +117,14 @@ SAFE mode (the BOOT key): the project is not opened; the files stay on /fs -- an
 
 and the prompt is `safe> `. Fix or remove the file that is wrong, then type
 `start` to open the project, or `reboot`.
+
+`safe` on the console does the same to a project that runs: it closes it, and an empty
+document runs until `start` or a restart.
+
+The saved Wi-Fi network is joined in safe mode only when the board's
+[web page](10_web_page.md) is on, so that a board you cannot reach with a cable can be
+repaired over it. (`wifi join` joins it by hand.) A W5500 is not open in safe mode: the
+project opens it.
 
 On a kit that uses the chip's own USB for its console the port goes away at a
 restart and the computer opens it again only after the first second has passed:

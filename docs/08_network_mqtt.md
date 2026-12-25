@@ -3,7 +3,9 @@
 A board reaches a network over **Wi-Fi** or over a **W5500** Ethernet module.
 On it, the board can be a **Modbus TCP slave**, an **RTU of an AyMON fleet**
 (MQTT), and publish and subscribe from script (**MQTT.publish** /
-**MQTT.subscribe**).
+**MQTT.subscribe**), with **TLS** to the broker if you want it. On a **serial
+line** (RS-485) it is a Modbus RTU slave. The board also has a
+[web page](10_web_page.md) of its own, for its files, values and log.
 
 ## Wi-Fi
 
@@ -11,7 +13,8 @@ The board is a Wi-Fi station: it joins a network (2.4 GHz) and takes its
 address from it (DHCP).
 
 **The network is the board's, not the project's.** You tell the board once,
-with the installer page's Wi-Fi step or on the console:
+with the installer page's Wi-Fi step, on the console, or
+[from a phone](10_web_page.md#from-a-phone-the-boards-own-access-point):
 
 ```
 wifi join MyNetwork MyPassword save
@@ -19,8 +22,9 @@ wifi join MyNetwork MyPassword save
 
 The board keeps it and joins it at every start, **before** the project runs.
 So a project never carries a password and runs unchanged on any board, whatever
-network that board is on. `wifi`, `wifi scan`, `wifi forget` and `wifi off` are
-in [The shell](03_shell.md#wi-fi). A password never appears in a log line, in
+network that board is on. When the network goes away, the board joins it again by
+itself as soon as it is back. The `wifi` commands are in
+[The shell](03_shell.md#wi-fi). A password never appears in a log line, in
 `ver` or in the shell's history.
 
 From script:
@@ -80,8 +84,14 @@ use free pins of your kit.
 | `NET.eth(id)` | the same with a board map line's settings |
 | `NET.eth()` | `<ip> mask <mask> gw <gw> mac <mac> link up` (or `down`); `""` when it is not open |
 
+The log says when the cable's link comes and when it goes, and once when none
+came five seconds after `NET.eth`: `NET no link on the W5500 5 s after NET.eth:
+is the cable in, is its other end on?`
+
 The W5500 has eight sockets. Each connection takes what it needs from them: a
-Modbus slave with `con_ses="4"` takes five (four masters and its listener).
+Modbus slave with `con_ses="4"` takes five (four masters and its listener). The
+[web page](10_web_page.md), while it is on, holds two, and its `mini-xxxx.local`
+name one more, which it gives back when a connection needs it.
 
 ## The board as a Modbus TCP slave
 
@@ -123,6 +133,30 @@ it. When a master writes, the `<io>`'s `pro_fnc` chain runs (the `0x1000` in
 The board answers functions 1 to 6, 15, 16 and 22 (mask write). A request
 outside every block gets Modbus exception 2 (illegal data address).
 
+## The board as a Modbus RTU slave
+
+The same on a serial line: RS-485 through a 3.3 V transceiver module (MAX3485,
+SP3485 ..), or two plain wires to another UART. The `<dev>`, `<bi>` and `<io>`
+elements are the TCP slave's; only the `<con>` differs:
+
+```xml
+<con id="CN_RTU" xdb_fnc="[CON.ser,PRO.modbus]" con_port="tx=17,rx=18,de=8" con_spd="19200" con_par="E"
+     con_mod="SERVER" pro_role="SLAVE" pro_mod="RTU" con_ses="0" con_rct="1" con_tmo="1" pro_tmo="1" pro_try="1"
+     sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]"/>
+```
+
+| Field | |
+|---|---|
+| `con_port` | the line's pins: `tx`, `rx`, `de` = the transceiver's transmit-enable pin (DE and /RE together; leave it out when the module switches by itself or the line is no RS-485), `uart` = which UART of the chip (1; 0 is the console's). Or the id of a `<uart>` line of `board.xml` |
+| `con_spd` | the line's speed, 300 to 5000000 baud; it must be given |
+| `con_par`, `con_sbit` | parity `E` (the default), `N` or `O`; stop bits 1 (the default) or 2 |
+| `con_ses` | `0`: a serial line is one connection |
+
+The pins above are an example: use free pins of your kit. The board answers for the
+units its `<dev>` elements name and stays silent for every other, so several slaves
+share one line. A project may have a TCP and an RTU slave at once, each with its
+own `<dev>` elements.
+
 ## The board as an RTU of an AyMON fleet
 
 An AyMON centre (engine 4.4.5.889 or later) runs an MQTT broker that knows
@@ -146,7 +180,7 @@ this board is such an RTU with one `<con>`:
 | `pro_usr`, `pro_pwd` | the RTU's device login, which the centre makes (`FLEET.login`, or `fleet login CN_MQ ST1/$R04` on its shell: user `rtu.PUMPS.ST1.R04`, the password answered once); none = no login |
 | `pro_cid` | the MQTT client id; `<nid>_<rid>` when absent |
 | `con_keeptmo` | keep-alive, seconds (30) |
-| `rtu_fw`, `rtu_prj`, `rtu_hw` | the identity it announces; by default the firmware, the project's id and the chip |
+| `rtu_fw`, `rtu_prj`, `rtu_hw` | the identity it announces; by default the firmware, the project's id and the chip. `rtu_hw` and `rtu_prj` are in its description too, and the centre picks the RTU's profile by them |
 
 What the board then does by itself:
 
@@ -169,6 +203,10 @@ class for it (a point the centre writes needs a class with `[PRO.out]`), and
 <var id="SP" val="7" rtu_pub="0"/>
 ```
 
+A board updated from 4.4.6.911 shows up once at the centre as *description
+changed*: 911 did not put `rtu_hw` and `rtu_prj` into the description. Nothing
+else about its points is different.
+
 A FREE AyMON centre serves eight devices, so eight RTUs. The example
 [05_fleet_rtu](../examples/05_fleet_rtu/) is such an RTU, with both sides:
 the board's files and what to do on the centre.
@@ -188,7 +226,7 @@ The functions are AyMON's own, with the same arguments:
 
 | Call | Does |
 |---|---|
-| `MQTT.publish('CN_MQ', 'topic', value, qos, retain)` | publishes `value` as its text (a number's; `JSON.stringify(o)` for JSON); `qos` 0 or 1 (2 goes as 1), `retain` 1 = retained. Answers `true` also while the connection is down: a QoS 1 message is kept and sent after the next connect, a QoS 0 one is lost. `false` = no room now (a 2 KB send buffer; QoS 1 messages waiting: 4 KB, 16 messages) or `qos` above 2. Topic and message together 2 KB at most |
+| `MQTT.publish('CN_MQ', 'topic', value, qos, retain)` | publishes `value` as its text (a number's; `JSON.stringify(o)` for JSON); `qos` 0 or 1 (2 goes as 1), `retain` 1 = retained. Answers `true` also while the connection is down: a QoS 1 message is kept and sent after the next connect, a QoS 0 one is lost. `false` = no room now (a 2 KB send buffer; QoS 1 messages waiting: 4 KB, 16 messages), a QoS 1 message before the connection was ever opened, or `qos` above 2. Topic and message together 2 KB at most |
 | `MQTT.subscribe('CN_MQ', 'topic/#', 'main.on_msg', qos)` | subscribes; `main.on_msg(exc, cid, topic, msg)` runs for every message the filter matches, retained ones too (`+` one level, `#` the rest). `exc.evt` is the `<con>`'s event, `cid` its client id, `msg` the payload's text. `true` = sent; `false` = the connection is down: the filter is kept and sent at the next connect. The same filter again = its new function. 8 filters a `<con>` (7 on an RTU's), 127 characters each |
 | `MQTT.unsubscribe('CN_MQ', 'topic/#')` | ends it |
 
@@ -227,6 +265,37 @@ The example [07_home_assistant](../examples/07_home_assistant/) shows Home
 Assistant's MQTT discovery: a sensor appears there without any configuration on
 Home Assistant's side.
 
-The MQTT client on the board speaks MQTT 3.1.1 over plain TCP: no TLS. On a
-network you do not control, put the broker behind something that adds it, or
-keep the board on a local network.
+The MQTT client on the board speaks MQTT 3.1.1.
+
+## TLS to the broker
+
+`CON.tls` in place of `CON.tcp` makes the connection an encrypted one. It works for
+both kinds of `<con>` above, the fleet's and the script's; the fields are AyMON's:
+
+```xml
+<con id="CN_MQ" xdb_fnc="[CON.tls,PRO.mqtt]" con_host="broker.example.com" con_port="8883"
+     con_ssl_cacert="%DB%/ca.pem" pro_usr="kitchen" pro_pwd=".." pro_cid="mini-kitchen"
+     con_keeptmo="30" sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]"/>
+```
+
+| Field | |
+|---|---|
+| `con_host` | the broker's name (63 characters at most). It must be in the broker's certificate; for an IPv4 address, the certificate must carry that address |
+| `con_ssl_cacert` | the CA your broker's certificate leads to: a PEM file on the board, `%DB%/ca.pem` = `/fs/ca.pem`. Leave it out for a public broker: the board has the usual public authorities built in |
+| `con_ssl_cert`, `con_ssl_key`, `con_ssl_pwd` | the board's own certificate and key, for a broker that asks for one, and the password of an encrypted key file |
+| `con_ssl_verify` | `0` = the certificate is not checked: encrypted, but anybody may answer. Every connect then writes a warning |
+
+- TLS 1.2, with ECDHE; RSA keys from 2048 bits, P-256 and up.
+- The certificate's dates are checked once the board knows the time of day (it asks
+  the internet for it, see above). Before that it connects and says so in one line.
+- **It needs memory**: 65 KB of free heap for the handshake (75 KB with a
+  certificate of the board's own), about 26 KB while connected. An ESP32-S3 has it;
+  an ESP32-S2 without PSRAM has not, and says `not enough memory for TLS`.
+- A handshake takes a quarter of a second to a second on an ESP32-S3. The project's
+  timers and scripts go on meanwhile.
+- A refusal is one line and names the reason (`the server's certificate is not
+  trusted: its issuer ..`, `.. is for another name ..`, `.. has expired ..`); the
+  board tries again by itself. [Troubleshooting](09_troubleshooting.md#network) lists
+  them.
+- Whoever holds the board can read its flash, key files included: give each board
+  a certificate of its own.

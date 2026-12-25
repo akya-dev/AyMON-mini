@@ -36,7 +36,8 @@ it (`con_host=""`). The log says:
 LOG 5 w5500: 192.168.1.50 mask 255.255.255.0 gw 192.168.1.1 mac .. link up
 ```
 
-and again whenever that changes (`link down` while the cable is out). A Modbus master reads input register 0
+and again whenever that changes (`link down` while the cable is out). The first line says `link down` even with the
+cable in: the chip needs a second or two after it is opened. A Modbus master reads input register 0
 at 192.168.1.50:502, as in [04_modbus_slave](../04_modbus_slave/).
 
 `w5500: not opened` with a reason in the line above: the map has no `ETH` line (still commented), or the chip
@@ -45,7 +46,7 @@ does not answer on those pins (wiring, 3.3 V).
 ## Things to know
 
 - The W5500 has eight sockets. The slave takes `con_ses` + 1 of them (three here); every other connection
-  takes one.
+  takes one, and the [web page](../../docs/10_web_page.md), when it is on, two or three.
 - In 4.4.6 a board uses one network at a time: with the W5500 open, Wi-Fi is not used.
 - A `<con>` that dials out over the W5500 (an MQTT broker, the fleet centre) names an IP address in `con_host`, or a host name when the `<eth>` line has `dns`
   ([Network and MQTT](../../docs/08_network_mqtt.md#wired-ethernet-w5500) says when a name works).

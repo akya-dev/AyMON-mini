@@ -27,7 +27,7 @@ it has been tried:
 
 ```
 // Status:  tested-on-chip | tested-on-model | untested
-// Tested:  2026-12-20, AyMONmini 4.4.6.905, ESP32-S3-DevKitC-1 N16R8 (+ AyMON 4.4.6, Pi 5, AyLIB_hw)
+// Tested:  2026-12-25, AyMONmini 4.4.6.953, ESP32-S3-DevKitC-1 N16R8 (+ AyMON 4.4.6, Pi 5, AyLIB_hw)
 ```
 
 | Status | Means |

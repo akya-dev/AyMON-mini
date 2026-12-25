@@ -9,6 +9,7 @@ component. The id in brackets is the `/NOTICE` section that uses the file.
 | `FreeRTOS-MIT.txt` | the FreeRTOS kernel [freertos] | `FreeRTOS-Kernel/LICENSE.md` from ESP-IDF 6.1.1, with the copyright line of its source files |
 | `lwIP-BSD-3-Clause.txt` | lwIP [lwip] | lwIP's own `COPYING` from ESP-IDF 6.1.1, unchanged |
 | `wpa_supplicant-BSD-3-Clause.txt` | wpa_supplicant [wpa-supplicant] | its `COPYING` and the licence section of its `README` from ESP-IDF 6.1.1, unchanged |
+| `MPL-2.0.txt` | the root certificates [ca-roots] | the Mozilla Public License 2.0 as mozilla.org publishes it, unchanged |
 | `TLSF-BSD-3-Clause.txt` | the TLSF allocator [tlsf] | the standard BSD-3-Clause text with the copyright line of ESP-IDF's `tlsf.c` (the file carries only SPDX tags) |
 | `Xtensa-MIT.txt` | the Xtensa port and HAL [xtensa] | quoted from ESP-IDF's `components/xtensa` sources |
 | `picolibc-COPYING.picolibc.txt` | picolibc [picolibc] | `share/licenses/picolibc/COPYING.picolibc` of the toolchain esp-15.2.0_20251204, unchanged |

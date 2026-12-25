@@ -179,7 +179,7 @@
 <circle cx="486" cy="476" r="4.5" fill="#34d399"/>
 <text x="620.0" y="481" font-size="12" fill="#64748b" text-anchor="middle">the board's console, on its USB cable</text>
 <text x="456" y="518" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace"><tspan fill="#38bdf8">MAIN&gt; </tspan><tspan fill="#f1f5f9">ver</tspan></text>
-<text x="456" y="545" font-size="15" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">AyMONmini 4.4.6.911 esp32s3-8mb</text>
+<text x="456" y="545" font-size="15" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">AyMONmini 4.4.6.953 esp32s3-8mb</text>
 <text x="456" y="572" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace"><tspan fill="#38bdf8">MAIN&gt; </tspan><tspan fill="#f1f5f9">CHIP.temp()</tspan></text>
 <text x="456" y="599" font-size="15" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">31.5</text>
 <text x="456" y="626" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace"><tspan fill="#38bdf8">MAIN&gt; </tspan><tspan fill="#f1f5f9">LED.rgb(48, 0, 0, 40)</tspan></text>

@@ -61,19 +61,27 @@ The list grows with the releases; the folder is the reference.
   try: as long as it is set, every call on that bus answers `null`.
 - **Waiting** for a conversion uses `Time.SleepMs(ms)`, never a loop that only
   counts.
+- **Whole-number division** is `Math.floor(a / b)`: `a / b` keeps the fraction
+  ([The language](07_language.md)), a datasheet's integer formula does not.
+
+## Feeding points directly
+
+A driver can also be the source of points, with no timer and no `SetValue` of
+your own: a `<con xdb_fnc="[CON.i2c,PRO.raw]">` calls it at every poll, and the
+points take the values and a state that says whether the chip answers.
+[A project](05_project.md#connections) has a whole example.
 
 ## The same file on AyMON
 
 The bus objects are the same on AyMON on a Raspberry Pi (`I2C.open("/dev/i2c-1")`
-and so on), so a driver tested on a board runs there unchanged. On AyMON a
-driver can also feed points without your own script, from a raw protocol's
-poll hook; its header shows how.
+and so on), so a driver tested on a board runs there unchanged, called from a
+script or feeding points; its header shows both.
 
 ## The status lines
 
 ```
 // Status:  tested-on-chip | tested-on-model | untested
-// Tested:  2026-12-20, AyMONmini 4.4.6.905, ESP32-S3-DevKitC-1 N16R8 (+ AyMON 4.4.6, Pi 5, AyLIB_hw)
+// Tested:  2026-12-25, AyMONmini 4.4.6.953, ESP32-S3-DevKitC-1 N16R8 (+ AyMON 4.4.6, Pi 5, AyLIB_hw)
 ```
 
 `tested-on-chip` means run against the real chip on the kit named;
