@@ -132,10 +132,10 @@ A one-off or a short repetition inside a script needs no element: `setTimeout` a
 
 **How exact a timer is.** The board does one thing after another. A timer that is due
 while something else runs waits for it, and a firing that was missed is left out, not
-made up. Each firing of even a short function takes 2 to 6 ms (measured on an ESP32-S3),
-so do not count on a period under about 10 ms. Printing a log line holds the board for
-about 1 ms per 10 characters (115200 baud): ten long lines in a row are a tenth of a
-second.
+made up. On an ESP32-S2, the slower of the two chips, a timer of 5 ms with a short
+function keeps its period, a single firing up to 2 ms late; a timer of 1 ms comes every
+2 ms. Printing a log line holds the board for about 1 ms per 10 characters (115200
+baud): ten long lines in a row are a tenth of a second.
 
 AyMON's guide [Timers and events](https://docs.aymon.ca/docs/02_Timers_and_Events/)
 describes timers in full; what it says holds on the board, except that the
@@ -199,7 +199,7 @@ float. The board has AyMON's chain functions:
 | `ATR.*`, `VAL.*` | scale, limit, round, a curve, count, copy to another attribute |
 | `IF.*` | go on with the chain only when a condition holds |
 | `TMR.*` | on delay, off delay, pulse, blink |
-| `ALM.*`, `STA.*` | alarm levels and what they do to `sta` |
+| `ALM.*`, `STA.*` | alarm levels and what they do to `sta`. With `val_alm_dbd="2"` beside its limits `ALM.onlvl` keeps a level until the value is 2 back inside the limit, so a value that wanders around it is one alarm |
 | `CALC.*` | a value computed from other points: sum, average, minimum, maximum, product, logic |
 | `FILTER.*` | low-pass, moving average, median |
 | `CTRL.*` | a PID or an on / off controller |
@@ -219,6 +219,7 @@ A `<con>` element opens a line to something outside the project; `<dev>`, `<bi>`
 | `xdb_fnc` | |
 |---|---|
 | `[CON.tcp,PRO.modbus]`, `[CON.ser,PRO.modbus]` | the board is a Modbus slave, over the network or a serial line ([Network and MQTT](08_network_mqtt.md)) |
+| `[CON.ser,PRO.modbus]` with `con_mod="CLIENT"` | the board is the master of a serial line: it reads and writes the devices on it ([the same page](08_network_mqtt.md#the-board-as-a-modbus-rtu-master)) |
 | `[CON.tcp,PRO.mqtt]`, `[CON.tls,PRO.mqtt]` | the board is an RTU of an AyMON fleet, without or with TLS (the same page) |
 | `[CON.gpio,PRO.gpio]` | the chip's pins as points |
 | `[CON.i2c,PRO.reg]` | an I2C chip that is a list of registers, read without script |
@@ -294,11 +295,51 @@ function pol_air(evt, exc)
 `exc.result([..])` is the block's value and an `<io>`'s `pro_adr` its place in that
 list. When the chip does not answer, the log says why and the states show it: the
 block and its points read `0x0302` (waiting), the device `0x034A` (waiting, with an
-alarm). They go back to `0x0303` by themselves when it answers again.
+alarm). When it answers again the block and the points go back to `0x0303` by
+themselves, the device to `0x0343`: it runs, and `0x0040` remains as the mark that it
+had an alarm. Writing `0x0303` into its `sta` clears that.
+
+**A chip that is a list of registers** needs no script at all. `PRO.reg` reads a run of
+registers into the block, and the points take their bytes, as in a Modbus block. An
+MPU6050, its vertical acceleration (g) and its temperature (°C):
+
+```xml
+<con id="CN_CHIP" xdb_fnc="[CON.i2c,PRO.reg]" con_host="sda=8,scl=9" con_mod="CLIENT" pro_role="MASTER"
+     con_ses="0" con_rct="5" pro_tmo="0.2" pro_try="1" sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]"/>
+<dev id="IMU" pro_con="CN_CHIP" pro_adr="0x68" pro_reg_chk="75=68" pro_reg_init="6B==00;~10"
+     sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]">
+	<bi id="B_IMU" xdb_fnc="[XDB.evt]" pro_fni="rd" pro_adr="0x3B" pro_len="8" pro="" pro_typ="0xD411" pro_fnc="[PRO.inp]"
+	    evt="0" evt_typ="0x5204" evt_cfg="0x0002" evt_per="0.5" evt_fnc="[PRO.pol]"
+	    sta="0x0302" sta_typ="0x1142" sta_fnc="[EVT.sta,PRO.sta]">
+		<io id="AZ" pro_adr="4" pro="0" pro_typ="0x1202" pro_swp="1" pro_fnc="[VAL.put]"
+		    val="0" val_typ="0x1308" val_fnc="[VAL.cnv]" val_cnv_dlt="0.000061035" sta="0x0302" sta_typ="0x1142"/>
+		<io id="CHIP_T" pro_adr="6" pro="0" pro_typ="0x1202" pro_swp="1" pro_fnc="[VAL.put]"
+		    val="0" val_typ="0x1308" val_fnc="[VAL.cnv]" val_cnv_dlt="0.0029412" val_cnv_ofs="36.53" sta="0x0302" sta_typ="0x1142"/>
+	</bi>
+</dev>
+```
+
+| Field | On | Meaning |
+|---|---|---|
+| `pro_reg_chk` | `<dev>` | `75=68`: this register must read this value, else the chip is refused: another one sits at that address |
+| `pro_reg_init` | `<dev>` | `6B==00;~10`: writes, `~ms` a wait. It runs when the connection opens and after every outage of the chip. With `==` the register is also read back behind every poll: a chip that lost its supply for a moment is set up again. A plain `=` only writes |
+| `pro_adr`, `pro_len` | `<bi>` | the first register, and how many. An `<io>`'s `pro_adr` is its byte in them, `pro_swp="1"` = high byte first |
+| `pro_fno="wr"` | `<io>` | a register to write: `pro_adr` its number, `pro_len` its bytes, `pro_fnc="[PRO.outc]"` when nothing reads it back |
+
+Three things about `pro_reg_init`:
+
+- Watch one register with `==`: one that is written early in the list, and whose value
+  differs from what the chip has when it gets its supply.
+- When the chip's first value after the set-up is not right yet, end the list with a
+  wait. An NAU7802 at 10 samples a second starts with a full-scale value; with `;~450`
+  at the end its first value is right.
+- The script and the other connections stand still during the waits.
 
 `con_host` holds the bus' pins: `sda=8,scl=9[,hz=100000]` for I2C,
 `sclk=36,mosi=35[,miso=37]` for SPI, where a `<dev>`'s `pro_adr` is the chip select's
-pin. AyMON's guide [Pins and buses](https://docs.aymon.ca/docs/09_Pins_and_Buses/) has
+pin. A project that loads the [board map](../boards/README.md) (`BOARD.load()` in its
+`init`) may name the map's line instead, `con_host="BUS0"`: the same project then runs
+on another kit with that kit's `board.xml`. AyMON's guide [Pins and buses](https://docs.aymon.ca/docs/09_Pins_and_Buses/) has
 the rest of the fields; a board leaves out counters, encoders, PWM and servos there
 (`PWM.open` does those from a script).
 
@@ -384,6 +425,11 @@ Each `open` also takes a board map line's id. A pin is held by the object that
 opened it; a second `open` of the same pin is refused until the first object is
 closed. A closed output keeps its level. `help GPIO` (and so on) on the console
 prints the exact forms.
+
+The chip has two I2C controllers, and each drives one bus. `port` says which one: `0`
+(when nothing is said), `1`, or `-1` for whichever is free. A second bus, opened by the
+script or by a `<con>`, needs `port="1"` in its line; without it the board refuses the
+bus: `the port is open: close the other bus`.
 
 A bus call that fails answers `null` and keeps its reason in the object's
 `err`; later calls on that object answer `null` too, until the script clears it

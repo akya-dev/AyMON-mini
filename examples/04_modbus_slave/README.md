@@ -27,7 +27,8 @@ network see [06_w5500](../06_w5500/).
 Nothing to change. More values: another `<io>` in a block, or another block (`<bi>`) for another table
 ([Network and MQTT](../../docs/08_network_mqtt.md#the-board-as-a-modbus-tcp-slave)). A master on a serial line
 (RS-485) reads the same points through another `<con>`:
-[The board as a Modbus RTU slave](../../docs/08_network_mqtt.md#the-board-as-a-modbus-rtu-slave).
+[The board as a Modbus RTU slave](../../docs/08_network_mqtt.md#the-board-as-a-modbus-rtu-slave). The other way
+round, the board reading the devices on such a line, is [08_modbus_master](../08_modbus_master/).
 
 ## What happens
 

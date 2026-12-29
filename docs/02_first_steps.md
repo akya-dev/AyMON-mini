@@ -40,9 +40,9 @@ line. The board then prints its start lines again; nothing is lost.
 
 ```
 MAIN> ver
-AyMONmini 4.4.6.953 esp32s3-16mb-opi
-firmware : AyMONmini
-AyDATA   : 4.4.6.948
+AyMONmini 4.4.6.983 esp32s3-16mb-opi
+firmware : AyMONmini rtscr, ESP-IDF v6.1.1, built Dec 27 2026; flash: 4 lines at 80 MHz
+AyDATA   : 4.4.6.983
 document : MAIN (no project)
 files    : /fs, 16.0 of 7872.0 KB used
 memory   : 8312.4 KB free, 8290.1 KB at the least
@@ -52,7 +52,9 @@ log      : printed up to level 5, 12 record(s) kept
 The first line is the one to quote in a question or a bug report: the release
 and the image. The others say which document runs (and why: `main.xml`,
 `main.js alone`, `no project`, `safe mode`), how full the file system is, and
-how much memory is free now and was free at the least since the start.
+how much memory is free now and was free at the least since the start. `flash:` is
+how fast the board reads its program; an ESP32-S2 that says `2 lines` runs scripts at
+two thirds of its speed ([Updating](01_install.md#updating)).
 
 `help` lists every command and then the script scopes; `help GPIO` shows one
 scope. [The shell](03_shell.md) describes them all.

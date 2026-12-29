@@ -84,13 +84,13 @@ sha256sum -c SHA256SUMS --ignore-missing
 On Windows (compare the result with the line in `SHA256SUMS`):
 
 ```
-certutil -hashfile aymonmini-4.4.6.953-esp32s3-16mb-opi.bin SHA256
+certutil -hashfile aymonmini-4.4.6.983-esp32s3-16mb-opi.bin SHA256
 ```
 
 Write the whole image at address 0x0:
 
 ```
-esptool --chip esp32s3 --port COM5 write-flash 0x0 aymonmini-4.4.6.953-esp32s3-16mb-opi.bin
+esptool --chip esp32s3 --port COM5 write-flash 0x0 aymonmini-4.4.6.983-esp32s3-16mb-opi.bin
 ```
 
 Use `--chip esp32s2` for the S2 image; on Linux the port is `/dev/ttyACM0` or
@@ -106,7 +106,7 @@ leaves everything else as it is: your files, the saved Wi-Fi network and the
 web page's password.
 
 ```
-esptool --chip esp32s3 --port COM5 write-flash 0x10000 aymonmini-4.4.6.953-esp32s3-16mb-opi-app.bin
+esptool --chip esp32s3 --port COM5 write-flash 0x10000 aymonmini-4.4.6.983-esp32s3-16mb-opi-app.bin
 ```
 
 The address is 0x10000 for every image. Use the application file of the
@@ -119,11 +119,18 @@ web page's password and its certificate are forgotten. **Erasing** the board (`e
 the installer page) removes the files too; copy them to your computer first
 (`tools/mini_fs.py get`, see [Files](04_files.md)).
 
-**From 4.4.6.911 to 4.4.6.953** the flash is divided the same way, so the application
-file is enough. The script language changed between the two: `7 / 2` is 3.5 now, a
-function no longer sees the variables of the function that called it, and more. Read
-[Coming from 4.4.6.911](07_language.md#coming-from-446911) before you update a board
-whose project matters, and look at its log once afterwards.
+**From an older release to 4.4.6.983** the flash is divided the same way, so the application
+file is enough:
+
+- **From 4.4.6.953** nothing in a project has to change. One thing the application file
+  does not bring: the flash is read over four lines instead of two now, and the start
+  program at the beginning of the flash switches that on. On an **ESP32-S2** it makes
+  scripts 1.5 to 1.7 times as fast, so write the *whole* image once there; on an ESP32-S3
+  it is a few per cent. `ver` shows what a board has: `flash: 4 lines at 80 MHz`.
+- **From 4.4.6.911** the script language changed: `7 / 2` is 3.5 now, a function no longer
+  sees the variables of the function that called it, and more. Read
+  [Coming from 4.4.6.911](07_language.md#coming-from-446911) before you update a board whose
+  project matters, and look at its log once afterwards.
 
 ## The first start
 
@@ -132,7 +139,7 @@ few seconds. It writes a `README.txt` into it, finds no project and runs an
 empty document. The console shows lines like these:
 
 ```
-AyMONmini 4.4.6.953 esp32s3-16mb-opi: the runtime + AyMON's script engine, the project from LittleFS (/fs), the shell on the console
+AyMONmini 4.4.6.983 esp32s3-16mb-opi: the runtime + AyMON's script engine, the project from LittleFS (/fs), the shell on the console
 CON the shell on UART0 and on the chip's USB (USB-Serial-JTAG) at once
 BOOT reset by power-on, 0 crash(es) in a row (safe mode at 3), the BOOT key and Ctrl-C read for 1000 ms
 PSRAM 8192 KB in the heap

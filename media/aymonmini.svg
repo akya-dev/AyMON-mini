@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="1200" height="740" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
 <title id="t">AyMONmini: what it adds to an ESP32 kit</title>
-<desc id="d">An ESP32-S3 kit in the middle. Around it: script with no compiler; pins and buses (GPIO, I2C, SPI, PWM, ADC, UART, WS2812); sensor drivers written in script; Wi-Fi or W5500 Ethernet; Modbus TCP slave, MQTT, Home Assistant and AyMON fleet RTU; install, Wi-Fi, files and console in the browser. Above the kit, the project files; below it, the console.</desc>
+<desc id="d">An ESP32-S3 kit in the middle. Around it: script with no compiler; pins and buses (GPIO, I2C, SPI, PWM, ADC, UART, RS-485, WS2812); sensor drivers written in script; Wi-Fi or W5500 Ethernet; Modbus master and slave, MQTT, Home Assistant and AyMON fleet RTU; install, Wi-Fi, files and console in the browser. Above the kit, the project files; below it, the console.</desc>
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Copyright (c) 2026 Senol Ercetin -->
 <!-- The banner of README.md. Every claim in it is in docs/: keep them in step. -->
@@ -56,6 +56,8 @@
 <text x="77.0" y="484.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">UART</text>
 <rect x="109" y="468" width="131" height="24" rx="6" fill="#34d399" fill-opacity="0.13" stroke="#34d399" stroke-opacity="0.55"/>
 <text x="174.5" y="484.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">WS2812 RGB LED</text>
+<rect x="247" y="468" width="66" height="24" rx="6" fill="#34d399" fill-opacity="0.13" stroke="#34d399" stroke-opacity="0.55"/>
+<text x="280.0" y="484.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">RS-485</text>
 <path d="M358 602.0 C394.0 602.0 394.0 400 430 400" fill="none" stroke="#fbbf24" stroke-width="2" stroke-opacity="0.75" stroke-dasharray="1 0"/>
 <circle cx="358" cy="602.0" r="4.5" fill="#fbbf24"/><circle cx="430" cy="400" r="4.5" fill="#fbbf24"/>
 <g filter="url(#sh)"><rect x="28" y="524" width="330" height="156" rx="14" fill="#0e1a2c" fill-opacity="0.92" stroke="#fbbf24" stroke-opacity="0.45"/></g>
@@ -91,10 +93,10 @@
 <circle cx="882" cy="383" r="20" fill="#f472b6" fill-opacity="0.14"/>
 <g transform="translate(882 383)"><g stroke="#f472b6" stroke-width="2" fill="none"><path d="M-7 -6L6 0M-7 7L6 0"/><circle cx="-9" cy="-7" r="4"/><circle cx="-9" cy="8" r="4"/><circle cx="8" cy="0" r="4.5"/></g></g>
 <text x="914" y="391" font-size="21" fill="#f8fafc" font-weight="700">Speaks your network</text>
-<rect x="866" y="403" width="147" height="24" rx="6" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-opacity="0.55"/>
-<text x="939.5" y="419.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">Modbus TCP slave</text>
-<rect x="1020" y="403" width="50" height="24" rx="6" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-opacity="0.55"/>
-<text x="1045.0" y="419.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">MQTT</text>
+<rect x="866" y="403" width="187" height="24" rx="6" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-opacity="0.55"/>
+<text x="959.5" y="419.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">Modbus master + slave</text>
+<rect x="1060" y="403" width="50" height="24" rx="6" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-opacity="0.55"/>
+<text x="1085.0" y="419.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">MQTT</text>
 <rect x="866" y="433" width="131" height="24" rx="6" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-opacity="0.55"/>
 <text x="931.5" y="449.5" font-size="13" fill="#e2e8f0" font-weight="600" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">Home Assistant</text>
 <rect x="1004" y="433" width="139" height="24" rx="6" fill="#f472b6" fill-opacity="0.13" stroke="#f472b6" stroke-opacity="0.55"/>
@@ -179,7 +181,7 @@
 <circle cx="486" cy="476" r="4.5" fill="#34d399"/>
 <text x="620.0" y="481" font-size="12" fill="#64748b" text-anchor="middle">the board's console, on its USB cable</text>
 <text x="456" y="518" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace"><tspan fill="#38bdf8">MAIN&gt; </tspan><tspan fill="#f1f5f9">ver</tspan></text>
-<text x="456" y="545" font-size="15" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">AyMONmini 4.4.6.953 esp32s3-8mb</text>
+<text x="456" y="545" font-size="15" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">AyMONmini 4.4.6.974 esp32s3-8mb</text>
 <text x="456" y="572" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace"><tspan fill="#38bdf8">MAIN&gt; </tspan><tspan fill="#f1f5f9">CHIP.temp()</tspan></text>
 <text x="456" y="599" font-size="15" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace">31.5</text>
 <text x="456" y="626" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Menlo, monospace"><tspan fill="#38bdf8">MAIN&gt; </tspan><tspan fill="#f1f5f9">LED.rgb(48, 0, 0, 40)</tspan></text>

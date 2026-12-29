@@ -31,8 +31,9 @@ A kit's page changes when a run on that kit says so.
 ```
 
 Put it beside the project's files as `/board.xml`; `BOARD.load()` in `init` reads it, then `GPIO.open("KEY")`,
-`I2C.open("BUS0")`, `NET.eth("ETH")` open a line by its id with the map's settings. The format, every kind of
-line and its settings: [docs/05_project.md](../docs/05_project.md).
+`I2C.open("BUS0")`, `NET.eth("ETH")` open a line by its id with the map's settings. A `<con>` in `main.xml` does
+the same with `con_host="BUS0"` or `con_port="RS485"`. The format, every kind of line and its settings:
+[docs/05_project.md](../docs/05_project.md).
 
 The examples use these ids:
 
@@ -43,6 +44,7 @@ The examples use these ids:
 | `KEY` | the BOOT button, `dir="in" pull="up"`: reads 0 while pressed |
 | `BUS0` | an I2C bus for a sensor |
 | `ETH` | a W5500 module (commented in each map until one is wired) |
+| `RS485` | a serial line to an RS-485 transceiver module, for the board as a Modbus RTU master or slave |
 
 A map has `RGB` or `LED`, not both. A kit not listed: start from [generic-esp32s3](generic-esp32s3/) and keep
 the ids.

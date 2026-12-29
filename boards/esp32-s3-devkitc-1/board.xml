@@ -35,6 +35,12 @@
 	     Any two free pins work. -->
 	<i2c id="BUS0" sda="8" scl="9" hz="100000"/>
 
+	<!-- An RS-485 line through a 3.3 V transceiver module (MAX3485, SP3485 ..), for a Modbus RTU master or slave: the
+	     module's DI on GPIO17, its RO on GPIO18, its DE and /RE together on GPIO16 (header J1 pins 10, 11 and 9)
+	     [UG11 J1]. GPIO17 and 18 are the chip's own UART1 pins [DS]; any free pins work. A module that switches by
+	     itself has no DE: leave GPIO16 unconnected. -->
+	<uart id="RS485" tx="17" rx="18" de="16"/>
+
 	<!-- A W5500 module (boards/w5500-module): wire it to GPIO12 SCLK, GPIO11 MOSI, GPIO13 MISO, GPIO10 CS
 	     (J1 pins 18, 17, 19, 16) [UG11 J1; ARD], take the comment marks away and give it its address.
 	<eth id="ETH" sclk="12" mosi="11" miso="13" cs="10" ip="192.168.1.50" mask="255.255.255.0" gw="192.168.1.1"/>

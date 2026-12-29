@@ -1,6 +1,6 @@
 # AyMONmini
 
-![AyMONmini on an ESP32-S3 kit: script with no compiler; GPIO, I2C, SPI, PWM, ADC, UART and an RGB LED from script; sensor drivers written in script; Wi-Fi or W5500 Ethernet; Modbus TCP, MQTT, Home Assistant and AyMON; installed and used from the browser](media/aymonmini.svg)
+![AyMONmini on an ESP32-S3 kit: script with no compiler; GPIO, I2C, SPI, PWM, ADC, UART, RS-485 and an RGB LED from script; sensor drivers written in script; Wi-Fi or W5500 Ethernet; Modbus master and slave, MQTT, Home Assistant and AyMON; installed and used from the browser](media/aymonmini.svg)
 
 **AyMON on a microcontroller.** AyMONmini is the runtime and the script engine
 of [AyMON](https://github.com/akya-dev/AyMON) built for an ESP32-S2 or
@@ -13,9 +13,10 @@ It is meant for three jobs:
 
 - **Learning and hobby work.** Read a sensor, drive a LED or a relay, show a
   value, with a few lines of script and no compiler.
-- **A small node beside AyMON.** The board answers a Modbus master, over the
-  network or RS-485, or joins an AyMON centre as a remote unit (an RTU) over
-  MQTT, with TLS if you like.
+- **A small node, alone or beside AyMON.** The board reads the sensors, meters and
+  drives on an RS-485 line as their Modbus master, answers a master itself over the
+  network or RS-485, or joins an AyMON centre as a remote unit (an RTU) over MQTT,
+  with TLS if you like.
 - **Trying a driver on two platforms.** A sensor driver written in script for
   the board also runs on AyMON on a Raspberry Pi.
 
@@ -98,15 +99,15 @@ The board runs:
   thermostat, a PID;
 - GPIO, I2C, SPI, PWM, ADC and UART from script; pins and I2C / SPI chips as
   points in the XML too;
-- a Modbus slave, TCP and RTU (RS-485);
+- a Modbus slave, TCP and RTU, and a Modbus RTU master (RS-485);
 - an MQTT client, plain or with TLS: an RTU of an AyMON fleet, and publish /
   subscribe from script;
 - Wi-Fi, its own access point, and a W5500 Ethernet module;
 - a [page in your browser](docs/10_web_page.md) with the console, the values and
   the files, over https and behind a password. It is off until you turn it on.
 
-It does not have: web pages of the project's own, a Modbus master, SQL, history
-records, clustering or replication, and it does not update itself over the
+It does not have: web pages of the project's own, a Modbus master over TCP, SQL,
+history records, clustering or replication, and it does not update itself over the
 network. Those are AyMON's or a later release's; a board and an AyMON centre work
 together over Modbus or MQTT.
 
@@ -123,11 +124,11 @@ An ESP32-S2 without PSRAM has too little memory for TLS.
 | [05 A project](docs/05_project.md) | `main.xml`, `main.js`, `init` and `start`, `board.xml` |
 | [06 Drivers](docs/06_drivers.md) | sensor drivers written in script |
 | [07 The language](docs/07_language.md) | where the script language differs from JavaScript |
-| [08 Network and MQTT](docs/08_network_mqtt.md) | Wi-Fi, W5500, Modbus TCP and RTU slave, fleet RTU, MQTT from script, TLS |
+| [08 Network and MQTT](docs/08_network_mqtt.md) | Wi-Fi, W5500, Modbus TCP and RTU slave, Modbus RTU master, fleet RTU, MQTT from script, TLS |
 | [09 Troubleshooting](docs/09_troubleshooting.md) | symptoms and what to do |
 | [10 The web page](docs/10_web_page.md) | the board's page: password, https, a phone and the board's access point |
 | [11 Function blocks](docs/11_function_blocks.md) | delays, sums, filters, a thermostat and a PID without script |
-| [Examples](examples/README.md) | seven projects that run unchanged on every kit |
+| [Examples](examples/README.md) | eight projects that run unchanged on every kit |
 | [Kits](boards/README.md) | each kit's image, console, LED and board map |
 
 ## Sharing drivers and projects

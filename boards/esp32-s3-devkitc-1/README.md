@@ -14,6 +14,7 @@ Espressif's ESP32-S3 kit with two USB ports and a WS2812 RGB LED.
 | LED | A WS2812 RGB LED: GPIO48 on board v1.0, GPIO38 on v1.1. Line `RGB` in `board.xml`; `LED.rgb("RGB", r, g, b)`. |
 | Button | BOOT = GPIO0, low while pressed. Line `KEY`. RST restarts the chip. |
 | I2C | Line `BUS0`: SDA GPIO8, SCL GPIO9 (header J1 pins 12 and 15). |
+| RS-485 | Line `RS485`: TX GPIO17, RX GPIO18, DE GPIO16 (header J1 pins 10, 11 and 9), to a 3.3 V transceiver module. See [08_modbus_master](../../examples/08_modbus_master/). |
 | W5500 | A commented line `ETH` in `board.xml`: SCLK GPIO12, MOSI GPIO11, MISO GPIO13, CS GPIO10. See [w5500-module](../w5500-module/). |
 
 ## The map

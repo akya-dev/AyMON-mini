@@ -4,8 +4,9 @@ A board reaches a network over **Wi-Fi** or over a **W5500** Ethernet module.
 On it, the board can be a **Modbus TCP slave**, an **RTU of an AyMON fleet**
 (MQTT), and publish and subscribe from script (**MQTT.publish** /
 **MQTT.subscribe**), with **TLS** to the broker if you want it. On a **serial
-line** (RS-485) it is a Modbus RTU slave. The board also has a
-[web page](10_web_page.md) of its own, for its files, values and log.
+line** (RS-485) it is a **Modbus RTU slave** or a **master** that reads sensors,
+meters and drives. The board also has a [web page](10_web_page.md) of its own, for
+its files, values and log.
 
 ## Wi-Fi
 
@@ -147,7 +148,7 @@ elements are the TCP slave's; only the `<con>` differs:
 
 | Field | |
 |---|---|
-| `con_port` | the line's pins: `tx`, `rx`, `de` = the transceiver's transmit-enable pin (DE and /RE together; leave it out when the module switches by itself or the line is no RS-485), `uart` = which UART of the chip (1; 0 is the console's). Or the id of a `<uart>` line of `board.xml` |
+| `con_port` | the line's pins: `tx`, `rx`, `de` = the transceiver's transmit-enable pin (DE and /RE together; leave it out when the module switches by itself or the line is no RS-485), `uart` = which UART of the chip (1; 0 is the console's). Or the id of a `<uart>` line of `board.xml`: the kits' maps have one, `RS485` |
 | `con_spd` | the line's speed, 300 to 5000000 baud; it must be given |
 | `con_par`, `con_sbit` | parity `E` (the default), `N` or `O`; stop bits 1 (the default) or 2 |
 | `con_ses` | `0`: a serial line is one connection |
@@ -156,6 +157,132 @@ The pins above are an example: use free pins of your kit. The board answers for 
 units its `<dev>` elements name and stays silent for every other, so several slaves
 share one line. A project may have a TCP and an RTU slave at once, each with its
 own `<dev>` elements.
+
+## The board as a Modbus RTU master
+
+On a serial line the board can ask, too: it reads sensors, energy meters, frequency
+drives and relay boards, and writes to them. The wiring and the line's fields are the
+slave's. The `<con>` says `con_mod="CLIENT"`; a `<dev>` is one device on the line and
+names the `<con>` in `pro_con`:
+
+```xml
+<con id="CN_BUS" xdb_fnc="[CON.ser,PRO.modbus]" con_port="tx=17,rx=18,de=16" con_spd="9600" con_par="N"
+     con_mod="CLIENT" pro_role="MASTER" pro_mod="RTU" con_ses="0" con_rct="1" pro_tmo="0.5" pro_try="1"
+     sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]"/>
+<dev id="DRIVE" pro_con="CN_BUS" pro_adr="1" sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]">
+	<!-- holding registers 0..7 in one request, every second -->
+	<bi id="DRV_HR" xdb_fnc="[XDB.evt]" pro_fni="3" pro_adr="0" pro_len="8" pro="" pro_typ="0xD412" pro_fnc="[PRO.inp]"
+	    evt="0" evt_typ="0x5204" evt_cfg="0x0002" evt_per="1" evt_fnc="[PRO.pol]"
+	    sta="0x0302" sta_typ="0x1142" sta_fnc="[EVT.sta,PRO.sta]">
+		<!-- register 0 holds the voltage x 10: pro is the register, val the value -->
+		<io id="VOLT" pro_adr="0" pro="0" pro_typ="0x1102" pro_fnc="[VAL.put]"
+		    val="0" val_typ="0x1308" val_fnc="[VAL.cnv]" val_cnv_dlt="0.1" sta="0x0302" sta_typ="0x1142"/>
+		<!-- register 6 is the speed's set point: a write to its pro goes to the device with function 6 -->
+		<io id="SPEED" pro_adr="6" pro="0" pro_typ="0x1102" pro_fno="6" pro_fnc="[PRO.out]" sta="0x0302" sta_typ="0x1142"/>
+	</bi>
+</dev>
+```
+
+| | |
+|---|---|
+| `<con>` | `con_port`, `con_spd`, `con_par`, `con_sbit` as the slave's, set as your devices are. `pro_tmo`: how long an answer is waited for, in seconds; it must be given. `pro_try`: how often the board asks again when none came |
+| `<dev>` | one device: `pro_adr` is its unit id. Several devices on the line are several `<dev>`. Give each one `<bi>` at least: by its reads the board knows whether the device is there. A `<dev>` that is only written stays at `0x034A`, though the writes arrive |
+| `<bi>` | one request, sent every `evt_per` seconds: `pro_fni` `1` coils, `2` discrete inputs, `3` holding registers, `4` input registers; `pro_adr` the first address, `pro_len` how many. Both count in the unit of `pro_typ`: with `0xD412` that is a register, or sixteen coils or inputs (`pro_adr="0.5"` is coil 5, `"1"` coil 16); with `0xD411` it is eight of them (`"1"` is coil 8). One request reads 125 registers at most |
+| `<io>` | one value of the block, with the slave's `pro_adr`, `pro_typ` and `pro_swp`. `pro_fnc="[VAL.put]"` hands it on to `val`, where its scale, limits and your function are |
+| `pro_fno` | on an `<io>` with `pro_fnc="[PRO.out]"`: the function that writes it: `5` one coil, `6` one register, `15` several coils, `16` several registers (a 32-bit value), `22` some bits of a register |
+
+A script writes a value with `evt.SetValue("id('SPEED')/@pro", 1500)`. The point keeps
+its old value until the block is read again: what it shows is what the device says. With
+`pro_refreshdly="0.05"` on the `<con>` the block is read again 50 ms after each write.
+
+- **The board does not stand still while it waits for an answer.** Its timers, scripts
+  and other connections go on, also when a device on the line has no power.
+- The line carries one request at a time. A write goes before the reads that wait, with one
+  read between two writes. A read that was asked for after a write reads what it wrote, as
+  long as the device answers.
+  Right after a lost answer a read may still show the value from before; `pro_refreshdly`
+  has the block read again behind the write.
+- **A write without an answer is sent again** as often as `pro_try` says, with the same
+  value: the functions in front of `PRO.out` do not run again. What was written to the point
+  meanwhile goes behind it, so the device ends with the newest value.
+- **A silent device does not hold the others up.** A request nobody answers takes `pro_tmo`;
+  for as long after it the devices that answer go first. When two different requests to a
+  device were given up in a row, repeats included, all that is asked of it goes to the back
+  of the queue until it answers something. A device may also answer and say nothing about a register it
+  does not have: after two requests in vain that block or point goes to the back alone, and
+  the device's others do not wait for it.
+- **Writes go out in the order written** as long as the device answers. Of a point at the
+  back only the last value written waits, and the log says so. A newer value takes the place
+  of the older one, so after such a time the points may get their last values in another
+  order. Two registers that must change together are better one `<io>`: a 32-bit `pro_typ`
+  with `pro_fno="16"` writes both in one request.
+- **A write that was given up is not sent again later**, not even when the device is back:
+  see [below](#a-device-that-was-off).
+- While something on the line stays silent, a block is read about once per `pro_tmo`, not
+  more often. If your blocks are read faster than that, make `pro_tmo` shorter: it only has to
+  be longer than your slowest device takes to answer.
+- **A device that does not answer** is an error in the log at every request, and the
+  states show it: its blocks and points read `0x0302` (waiting), the `<dev>` `0x034A` (waiting,
+  with an alarm). When it answers again the blocks and points go back to `0x0303`, the
+  `<dev>` to `0x0343`: it runs, and `0x0040` remains as the mark that it had an alarm.
+  Writing `0x0303` into its `sta` clears that. To test whether something runs, compare the
+  low bits alone: `(sta & 3) == 3`.
+- An address can be off by one between a device's manual and the line: a manual that
+  counts registers from 1, or writes them as 40001, means address 0 here.
+- A device's unit id is 1 to 247. Unit `0` means every device on the line at once. Some
+  answer it with their own number, so it serves to find out the number of a device that is
+  alone on the line (`xdb_log="7"` shows it), and for nothing else.
+- What no request can be made of is not sent and is said in one line: a unit id outside 0 to
+  255, an address behind 65535, a function that does not read or write, a `pro_typ` with more
+  bits than the function writes.
+- A number that is too large for the point's `pro_typ` is **cut** to it, as in all of AyMON,
+  and sent: 70000 written to a 16-bit point goes out as 4464.
+- A function in the chain of a value that was **read** (behind `PRO.inp`, or in the
+  `val_fnc` of a point) works on an input. What it writes to another point is stored and not
+  sent, unless it clears that mark first, as `on_door` does in
+  [A project](05_project.md#connections).
+- `xdb_log="7"` on the `<con>` and `log on 7` on the console print every frame, sent and
+  received, in hex.
+
+Modbus ASCII, and a master over TCP, are not on the board: those are AyMON's. The example
+[08_modbus_master](../examples/08_modbus_master/) reads a temperature and humidity sensor
+that costs a few dollars.
+
+### A device that was off
+
+A drive that lost its power has forgotten what was written to it, or never got it. The block
+above reads the set point back, so the board can compare: with
+`pro_fnc="[PRO.inp,main.keep_speed]"` on the `<bi>` this function runs behind every read and
+writes the value when the drive has another one.
+
+```js
+function keep_speed(evt)
+{
+	evt.flg = evt.flg & (0xFFFFFFFF ^ EVT.FLG_PRO_MSK);     // what it writes is a command, not an input
+	var want = evt.GetValue("id('WANT')/@val");
+	if (evt.GetValue("id('SPEED')/@pro") != want) evt.SetValue("id('SPEED')/@pro", want);
+}
+```
+
+`WANT` is an element of yours that keeps the value, `<var id="WANT" val="0" val_typ="0x1204"/>`.
+The rest of the project writes to `WANT` alone. At a start of the board it has the value of
+the file again. What somebody sets at the drive's own panel is overwritten, and a value the
+drive refuses or limits, or one that does not fit into the register, is written again at every read.
+
+A device that is to get its settings only when it comes back has the function on the `<dev>`
+instead, `sta_fnc="[PRO.sta,main.on_drive]"`:
+
+```js
+function on_drive(evt)
+{
+	if ((evt.val & 3) == 3 && (evt.valp & 3) != 3)          // it answers, or answers again
+		evt.SetValue("id('SPEED')/@pro", evt.GetValue("id('WANT')/@val"));
+}
+```
+
+`evt.val` is the device's new state, `evt.valp` the one before. It runs at the start as well,
+when the device answers for the first time. It does not run after a short outage: the `<dev>`
+leaves `0x0303` when two reads of its block in a row got no answer.
 
 ## The board as an RTU of an AyMON fleet
 

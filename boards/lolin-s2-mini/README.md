@@ -14,6 +14,7 @@ Wemos' small ESP32-S2 board: one USB-C port on the chip's own USB, one LED, two 
 | LED | A plain LED on GPIO15, lit when the pin is high. Line `LED` in `board.xml`. |
 | Button | The button marked 0 = GPIO0, low while pressed. Line `KEY`. The other button is RST. |
 | I2C | Line `BUS0`: SDA GPIO33, SCL GPIO35 (where the kit's Arduino support puts them). |
+| RS-485 | Line `RS485`: TX GPIO17, RX GPIO18, DE GPIO16, to a 3.3 V transceiver module. See [08_modbus_master](../../examples/08_modbus_master/). |
 | W5500 | A commented line `ETH` in `board.xml`: SCLK GPIO7, MOSI GPIO11, MISO GPIO9, CS GPIO12. See [w5500-module](../w5500-module/). |
 
 ## Installing

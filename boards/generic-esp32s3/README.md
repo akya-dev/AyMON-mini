@@ -14,6 +14,7 @@ A starting map for an ESP32-S3 kit that has no folder of its own here.
 | LED | **An example:** a plain LED on GPIO2, lit when high. Look up your kit's LED. A WS2812 RGB LED: replace the line with `<gpio id="RGB" pin=".."/>`. A LED lit when its pin is low: `init="1"`. |
 | Button | BOOT = GPIO0 on almost every kit, low while pressed. Line `KEY`. |
 | I2C | Line `BUS0`: SDA GPIO8, SCL GPIO9 (Espressif's default pins). Any two free pins work. |
+| RS-485 | Line `RS485`: TX GPIO17, RX GPIO18, DE GPIO16, to a 3.3 V transceiver module; any free pins work. See [08_modbus_master](../../examples/08_modbus_master/). |
 | W5500 | A commented line `ETH`: SCLK GPIO12, MOSI GPIO11, MISO GPIO13, CS GPIO10. See [w5500-module](../w5500-module/). |
 
 ## Making it your kit's map
@@ -23,7 +24,7 @@ A starting map for an ESP32-S3 kit that has no folder of its own here.
 3. Move `BUS0` if GPIO8 / 9 are used on your kit.
 4. Check that no line is on a pin from the list below.
 
-A line id stays the same (`RGB` or `LED`, `KEY`, `BUS0`, `ETH`): the [examples](../../examples/) open the lines
+A line id stays the same (`RGB` or `LED`, `KEY`, `BUS0`, `RS485`, `ETH`): the [examples](../../examples/) open the lines
 by these ids, so they run on your map unchanged.
 
 ## Pins to leave alone

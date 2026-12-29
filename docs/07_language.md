@@ -10,8 +10,9 @@ AyMON's [Scripting guide](https://docs.aymon.ca/docs/03_Scripting/) and its
 [language reference](https://docs.aymon.ca/docs/reference/01_Language/) go
 further.
 
-This page describes release 4.4.6.953. Some scripts answer differently on
-4.4.6.911, the release before it: [the list is below](#coming-from-446911).
+This page describes release 4.4.6.983. Some scripts answer differently on older ones: what
+changed [since 4.4.6.953](#coming-from-446953) is little, what changed
+[since 4.4.6.911](#coming-from-446911) is more.
 
 ## What there is
 
@@ -118,7 +119,7 @@ type (`0x0204`, `0x0208`) or a float.
 `s.length` and every index are in characters; `String.size(s)` is in bytes.
 The difference shows only outside ASCII (`"°C".length` is 2, its size 3).
 `s[i]` is the character at `i` as a one-character text (`"AB"[1]` is `"B"`); use
-`s.charCodeAt(i)` for a code and a `Buffer` for bytes. `s[i] = x` is refused with
+`s.charCodeAt(i)` for a code and `BYTES.text(s)` for its bytes. `s[i] = x` is refused with
 an error line.
 
 ## 6. A few library functions answer differently
@@ -202,12 +203,33 @@ bytes: `i16be`, `u32le`, `hex`, `crc8` ..), `GPIO`, `I2C`, `SPI`, `PWM`, `ADC`,
 AyMON's scopes that deal with files, SQL, web pages, history or clusters are
 not on the board.
 
+## Coming from 4.4.6.953
+
+Nothing a script did right before has to change. What is new or was wrong:
+
+- **Elements that write each other in a circle** no longer hang the board: the round is ended
+  and one `PANIC` line names it (`a loop: A.val > B.val > A.val`).
+- **An address that names nothing is said**, in one line and in a field of the element
+  ([Function blocks](11_function_blocks.md#when-a-block-does-nothing)). `XDB.get` leaves the
+  value as it is then; on 4.4.6.953 a number became NaN.
+- **A `Buffer`** (the bytes of a `<bi>`, `evt.GetValue("id('BLK')/@pro")`) that stands in an
+  object or an array is changed there by `b[i] = v` and `b.push(v)`. On 4.4.6.953 a copy was
+  changed and nothing said so. `b[i] = v` writes one element; it was as wide as the value.
+- **A number in front of a long text**, `n + " items were found in the list .."`: from 32
+  characters on the text was lost and the number alone was the answer. It is joined now,
+  however long it is.
+- **A point of 2 to 15 bits that goes on in the next byte**, as four bits (`pro_typ="0x1114"`)
+  at `pro_adr="0.6"`: the part in the next byte was read and written as 0. It is whole now,
+  and so are `b.get` and `b.put` of a `Buffer`. One bit and whole registers were right.
+- **`stop` and `start`** give a project all of its memory again. On an ESP32-S2 without PSRAM
+  a large project did not start a second time without `reboot`.
+
 ## Coming from 4.4.6.911
 
-The script engine changed between the two releases. What a script written for
-4.4.6.911 may notice:
+The script engine changed with 4.4.6.953. What a script written for 4.4.6.911 may
+notice:
 
-| | 4.4.6.911 | 4.4.6.953 |
+| | 4.4.6.911 | since 4.4.6.953 |
 |---|---|---|
 | `7 / 2`, `20 + 0.22` | 3 and 20: the LEFT operand's type decided | 3.5 and 20.22 |
 | `5 / 0`, `5 % 0` | 0 | Infinity, NaN; an integer attribute refuses them |
@@ -221,7 +243,7 @@ The script engine changed between the two releases. What a script written for
 | `list.sort(f)`, `list.map(f)` | the function ignored, no `map` | as in JavaScript |
 | an `evt` kept in a variable for later | used, though its event was over | refused with a line |
 
-New in 4.4.6.953 are `this`, the timer functions, the array functions that take
+New since 4.4.6.953 are `this`, the timer functions, the array functions that take
 a function, `x => ..` without parentheses and `;` as an empty statement.
 
 The engine helps: for the numbers, `undefined`, `s[i]`, `===` and the caller's

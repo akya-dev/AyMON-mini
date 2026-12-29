@@ -138,5 +138,10 @@ sum_fnc="[ALM.sum]"`. The parent's `sta` is then the highest alarm below it, and
 
 A block that cannot work writes nothing, says why in one log line and keeps the reason in
 a field of the element until it works again: `x_calc_err`, `x_pid_err`, `x_onoff_err`,
-`x_flt_err`, `x_bar_err`. In a value chain, check the type first: a `val` without the
-`0x1000` in its `val_typ` never runs its chain.
+`x_flt_err`, `x_bar_err`. So do the functions that write or read an address: when it
+names nothing, `XDB.put`, `XDB.get`, `XDB.add` and the like say it in `x_xdb_put_err`,
+`x_xdb_get_err` .., `STA.lnk` in `sta_lnk_err`, `ALM.put` in `sta_alm_put_err`; the chain
+goes on, and what `XDB.get` could not read leaves the value as it was.
+
+In a value chain, check the type first: a `val` without the `0x1000` in its `val_typ`
+never runs its chain.

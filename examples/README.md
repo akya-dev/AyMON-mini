@@ -16,6 +16,7 @@ files.
 | [05_fleet_rtu](05_fleet_rtu/) | the board as a remote unit (RTU) of an AyMON centre | an AyMON centre |
 | [06_w5500](06_w5500/) | a wired network through a W5500 module, a Modbus slave on it | a W5500 module |
 | [07_home_assistant](07_home_assistant/) | the board appears in Home Assistant by itself (MQTT discovery) | Home Assistant with its MQTT broker |
+| [08_modbus_master](08_modbus_master/) | temperature and humidity from a sensor on an RS-485 line: the board is the Modbus RTU master | an RS-485 transceiver module, an XY-MD02 sensor |
 
 ## Sending an example
 
@@ -43,6 +44,7 @@ The examples open the kit's parts by the ids of its board map:
 | `KEY` | 04, 05 | the BOOT button, 0 while pressed |
 | `BUS0` | 03 | the I2C bus for the sensor |
 | `ETH` | 06 | the W5500 module |
+| `RS485` | 08 | the serial line to an RS-485 transceiver module |
 
 The examples that light the LED find out which kind the kit has from `BOARD.info()`, so one `main.js` drives both
 kinds.

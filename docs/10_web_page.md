@@ -95,9 +95,10 @@ page by itself.
 ## What it costs and where it ends
 
 - **Memory**, only while somebody is connected: about 26 KB for each https connection
-  (two at once), 17 KB for a plain http one (three at once). When there is less, the
-  connection is refused and the log says how much is missing. An ESP32-S2 without PSRAM
-  has room for the page over plain http and a small project.
+  (two at once), 17 KB for a plain http one (three at once, or one after the other when
+  there is no room for more). When there is not enough for one, it is refused and the
+  log says how much is missing. An ESP32-S2 without PSRAM has room for the page over
+  plain http and a small project.
 - **On a W5500** the page holds two of the chip's eight sockets, its name a third
   ([Network and MQTT](08_network_mqtt.md#wired-ethernet-w5500)). In safe mode the
   W5500 is not open, because the project opens it: use the console, or type the

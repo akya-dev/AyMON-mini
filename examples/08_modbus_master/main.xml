@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 08_modbus_master: the board reads a sensor on an RS-485 line, as a Modbus RTU master.
+     SPDX-License-Identifier: MIT
+     Copyright (c) 2026 Senol Ercetin
+
+     The line is RS485 of the kit's board.xml. The device is an XY-MD02 temperature and humidity transmitter as it
+     comes: unit 1, 9600 baud, no parity.
+       input register 1   the temperature x 10, signed (235 = 23.5 C)       read with function 4
+       input register 2   the relative humidity x 10 (487 = 48.7 %) -->
+<xdb id="MASTER" sta="0x0300" sta_typ="0x142" xdb_init="main.init(evt);">
+	<config>
+		<script id="main" xdb_fnc="[SCR.prs]" src="%DB%/main.js" language="JScript"></script>
+	</config>
+	<data>
+		<!-- the line: pro_tmo = how long an answer is waited for (s), pro_try = how often the board asks again -->
+		<con id="CN_BUS" xdb_fnc="[CON.ser,PRO.modbus]" con_port="RS485" con_spd="9600" con_par="N" con_sbit="1"
+		     con_mod="CLIENT" pro_role="MASTER" pro_mod="RTU" con_ses="0" con_rct="1" pro_tmo="0.5" pro_try="1"
+		     sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]"/>
+
+		<!-- one device: its unit id is pro_adr. A second device on the same line is a second <dev> -->
+		<dev id="AIR" pro_con="CN_BUS" pro_adr="1" sta="0x0303" sta_typ="0x1142" sta_fnc="[PRO.sta]">
+			<!-- one request every 2 s: function 4 from register 1 on, 2 registers. PRO.inp gives them to the points
+			     below, then main.show runs -->
+			<bi id="AIR_IR" xdb_fnc="[XDB.evt]" pro_fni="4" pro_adr="1" pro_len="2" pro="" pro_typ="0xD412"
+			    pro_fnc="[PRO.inp,main.show]" evt="0" evt_typ="0x5204" evt_cfg="0x0002" evt_per="2" evt_fnc="[PRO.pol]"
+			    sta="0x0302" sta_typ="0x1142" sta_fnc="[EVT.sta,PRO.sta]">
+				<!-- pro = the register as it is read, val = the value: x 0.1 -->
+				<io id="TEMP" pro_adr="0" pro="0" pro_typ="0x1202" pro_fnc="[VAL.put]"
+				    val="0" val_typ="0x1308" val_fnc="[VAL.cnv]" val_cnv_dlt="0.1" sta="0x0302" sta_typ="0x1142"/>
+				<io id="HUM" pro_adr="1" pro="0" pro_typ="0x1102" pro_fnc="[VAL.put]"
+				    val="0" val_typ="0x1308" val_fnc="[VAL.cnv]" val_cnv_dlt="0.1" sta="0x0302" sta_typ="0x1142"/>
+			</bi>
+		</dev>
+	</data>
+</xdb>

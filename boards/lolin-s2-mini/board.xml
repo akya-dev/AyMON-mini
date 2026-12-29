@@ -30,6 +30,11 @@
 	     (the I2C pins of a LOLIN D1 mini shield). Any two free pins work. -->
 	<i2c id="BUS0" sda="33" scl="35" hz="100000"/>
 
+	<!-- An RS-485 line through a 3.3 V transceiver module (MAX3485, SP3485 ..), for a Modbus RTU master or slave: the
+	     module's DI on GPIO17, its RO on GPIO18, its DE and /RE together on GPIO16. GPIO17 and 18 are the chip's own
+	     UART1 pins [DS]; any free pins work. A module that switches by itself has no DE: leave GPIO16 unconnected. -->
+	<uart id="RS485" tx="17" rx="18" de="16"/>
+
 	<!-- A W5500 module (boards/w5500-module): wire it to GPIO7 SCLK, GPIO11 MOSI, GPIO9 MISO, GPIO12 CS
 	     (the SPI pins of [ARD]), take the comment marks away and give it its address.
 	<eth id="ETH" sclk="7" mosi="11" miso="9" cs="12" ip="192.168.1.50" mask="255.255.255.0" gw="192.168.1.1"/>

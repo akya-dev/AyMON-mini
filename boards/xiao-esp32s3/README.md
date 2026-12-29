@@ -15,6 +15,7 @@ The XIAO ESP32S3 Sense (with the camera board) is the same board; AyMONmini does
 | LED | A plain LED on GPIO21, lit when the pin is **low**. Line `LED` in `board.xml` with `init="1"` (its off level). |
 | Button | B (BOOT) = GPIO0, low while pressed. Line `KEY`. R is RESET. |
 | I2C | Line `BUS0`: D4 = GPIO5 SDA, D5 = GPIO6 SCL. |
+| RS-485 | Line `RS485`: TX D0 = GPIO1, RX D1 = GPIO2, to a 3.3 V transceiver module that switches by itself (no DE pin). See [08_modbus_master](../../examples/08_modbus_master/). |
 | W5500 | A commented line `ETH` in `board.xml`: D8 = GPIO7 SCLK, D10 = GPIO9 MOSI, D9 = GPIO8 MISO, D3 = GPIO4 CS. See [w5500-module](../w5500-module/). |
 
 ## Installing

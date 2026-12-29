@@ -32,6 +32,11 @@
 	<!-- An I2C bus for a sensor: D4 = GPIO5 SDA, D5 = GPIO6 SCL [SEE; ARD]. -->
 	<i2c id="BUS0" sda="5" scl="6" hz="100000"/>
 
+	<!-- An RS-485 line through a 3.3 V transceiver module that switches by itself, for a Modbus RTU master or slave: the
+	     module's TXD (its input, DI) on D0 = GPIO1, its RXD (its output, RO) on D1 = GPIO2 [SEE; ARD]. A module with
+	     DE and /RE pins (MAX3485, SP3485 ..) needs a third pin, de="..": D3 = GPIO4 when no W5500 is wired. -->
+	<uart id="RS485" tx="1" rx="2"/>
+
 	<!-- A W5500 module (boards/w5500-module): wire it to D8 = GPIO7 SCLK, D10 = GPIO9 MOSI, D9 = GPIO8 MISO
 	     [SEE; ARD] and D3 = GPIO4 CS (the kit's own SS is D7, the console's RX: not used here), take the comment
 	     marks away and give it its address.
